@@ -8,6 +8,8 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 
 > Unofficial fan project. Not affiliated with or endorsed by Nintendo. It only **reads** saves; it never modifies them.
 
+![Overview of a loaded save: Triforce completion, save thumbnail, hearts, rupees and Gold Skulltulas](docs/images/02-overview.png)
+
 ---
 
 ## Features
@@ -39,7 +41,53 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 
 `caption.sav` is optional. It adds the thumbnail and the place where you saved.
 
+![Start screen with the Open save and Open save folder buttons](docs/images/01-load-save.png)
+
 No installation, server or internet connection is needed. Without internet, the page shows a default font for the headings.
+
+---
+
+## A quick tour
+
+### 1. Overview
+
+Right after loading, the top of the page sums up your adventure:
+
+- **Your status:** age, songs, stones, medallions and current objective.
+- **Completion:** the Triforce with your overall percentage and the Power, Wisdom and Courage split.
+- **Your save:** the thumbnail from `caption.sav` and your hearts, rupees, magic, Gold Skulltulas and equipped gear.
+
+See the screenshot at the top of this page.
+
+### 2. Inventory, quest status and equipment
+
+Owned items are lit and missing ones are greyed out, in the style of the in-game subscreen. Capacity upgrades show their level and how much they hold.
+
+![Inventory panel with owned items lit and missing items greyed out](docs/images/03-inventory.png)
+
+### 3. Map of Hyrule
+
+Drag to pan, and use the mouse wheel or the **+ / −** buttons to zoom. Each region banner shows its Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to zoom in and open its details: area completion and every entry it holds, which you can tick right there.
+
+![Map zoomed in on Kakariko Village, with region counters and the area panel listing its Heart Pieces](docs/images/04-map.png)
+
+### 4. 100% checklist
+
+Pick a category tile to open its list. Entries confirmed by your save are ticked and tagged **from save**. You can tick the rest by hand, search by name or region, or hide what is already done.
+
+![Checklist with category tiles and the Gold Skulltula list, showing entries ticked from the save](docs/images/05-checklist.png)
+
+### 5. Discovery mode
+
+At the bottom of the checklist, open **Discover a Gold Skulltula or Heart Piece**. Load the save from right before and right after a pickup, and the app shows what changed. If the pickup is already mapped, it tells you which one it was. If it isn't, you choose it from the list and get a code to share.
+
+![Discovery mode recognising a Gold Skulltula between two saves](docs/images/06-discovery.png)
+
+### 6. Languages
+
+The app opens in English. Switch to Portuguese or Spanish with the **PT / EN / ES** buttons. The interface, items, songs and regions are translated. The Gold Skulltula and Piece of Heart locations stay in English.
+
+![The app switched to Spanish](docs/images/07-languages.png)
 
 ---
 

@@ -498,7 +498,7 @@ let flagsUser={};try{flagsUser=JSON.parse(localStorage.getItem(FLAG_KEY)||'{}')|
 const allFlags=()=>({...FLAGS_BUILTIN,...flagsUser});
 const ckDone=id=>id in ckState?ckState[id]:!!ckAuto[id];
 const ckName=it=>it.raw?it.n:L(it.n);
-const ckWhere=it=>it.w.startsWith('nivel')?TX[LANG].lvlonly(it.w.slice(5)):(it.raw?it.w:L(it.w));
+const ckWhere=it=>it.w.startsWith('nivel')?TX[LANG].lvlonly(it.w.slice(5)):(it.raw&&!TR[it.w]?it.w:L(it.w));
 function ckApplySave(S){ckAuto={};ckAutoKnown={};for(const c of CATS)for(const it of c.items)if(it.a){ckAutoKnown[it.id]=true;if(it.a(S))ckAuto[it.id]=true}
  const F=allFlags();for(const id in F){const hs=F[id];const on=hs.filter(h=>typeof h==='string'?S.k64(h.slice(1)):S.bh(h)).length;ckAutoKnown[id]=true;if(on*2>hs.length)ckAuto[id]=true}}
 function renderChecklist(){
@@ -630,7 +630,7 @@ function triforce(parts){
   return `<clipPath id="c${i}"><path d="${p}"/></clipPath><path d="${p}" fill="#0d1712" stroke="${C.gold}" stroke-width="2.5"/>
   <rect class="fill" clip-path="url(#c${i})" x="${x}" y="${y+h-2-fh}" width="${w}" height="${fh}" fill="url(#gf)"/>
   <path d="${p}" fill="none" stroke="#fff3" stroke-width="1"/>
-  <text x="${x+w/2}" y="${y+h-24}" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="24" fill="${f>.45?'#2a1d05':C.gold}">${pct(f)}%</text>`}).join('');
+  <text x="${x+w/2}" y="${y+h-24}" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="24" fill="${fh>40?'#2a1d05':C.gold}">${pct(f)}%</text>`}).join('');
 }
 
 function render(P,Cap){
