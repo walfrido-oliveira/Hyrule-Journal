@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrule Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a game companion: atmospheric but the data stays clear
+   IDEA the Ocarina of Time pause subscreen: dark stone panels framed in gold, item grid, quest status
+   PICTURE a large Triforce whose three triangles fill with Power, Wisdom and Courage completion
+   COLOUR night forest ground, gold frame ink, Kokiri green for owned, heart red accent
+   TYPE Cinzel (Hylian-serif titles) + Alegreya Sans
+   LAYOUT laptop: Triforce left, save card right; below, subscreen panels in two columns; phone: stacked */
+:root{color-scheme:dark;--bg:#0b1310;--panel:#14211b;--panel2:#1b2b23;--line:#6d5a2b;--gold:#e2bd5a;--gold2:#a8872f;--ink:#efe7d2;--mute:#a9b3a2;--green:#6cc24a;--red:#e0473b;--blue:#58a6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:#0b1310}
+body{min-height:100vh}
+body{background:radial-gradient(1200px 600px at 20% -10%,#1d3326 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--gold);letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+h2{font-size:22px;margin-bottom:14px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--ink)}
+p{margin:0}
+.mute{color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.files{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn:focus-within,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.drop{outline:2px dashed var(--gold);outline-offset:-8px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.frame{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:inset 0 0 0 3px #0b1310,inset 0 0 0 4px #3a3016}
+.tri{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.tri svg{width:100%;height:auto;display:block}
+.big{font-family:Cinzel,serif;font-weight:800;font-size:clamp(48px,7vw,76px);color:var(--gold);line-height:1}
+.legend{display:grid;gap:12px}
+.legend b{font-family:Cinzel,serif;color:var(--ink);font-size:15px}
+.legend span{display:block;color:var(--mute);font-size:14px}
+.legend .v{font-weight:700;color:var(--gold);font-size:20px}
+.save{display:grid;gap:14px}
+.shot{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:#000}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .cap{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;background:linear-gradient(transparent,#000c);font-family:Cinzel,serif;color:#fff;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.stat{background:#0e1914;border:1px solid #2b3a30;border-radius:10px;padding:10px 12px}
+.stat .k{font-size:13px;color:var(--mute)}
+.stat .n{font-size:22px;font-weight:700;white-space:nowrap}
+.hearts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.hearts svg{width:20px;height:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.cat{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cat .pc{font-weight:700;color:var(--gold);white-space:nowrap}
+.bar{height:8px;border-radius:5px;background:#0b1310;border:1px solid #2b3a30;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;border-radius:10px;background:#0e1914;border:1px solid #2b3a30;text-align:center;font-size:13px;line-height:1.2}
+.slot svg{width:34px;height:34px}
+.slot.off{opacity:.38;filter:grayscale(1)}
+.slot.on{border-color:#4e6b3c;background:#13241a}
+.slot .lv{font-size:12px;color:var(--gold)}
+.quests{width:100%;border-collapse:collapse;font-size:15px}
+.quests td{padding:9px 6px;border-top:1px solid #24342a;vertical-align:middle}
+.quests td:last-child{text-align:right;white-space:nowrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid}
+.t-done{color:var(--green);border-color:#3f6e2e}
+.t-prog{color:var(--gold);border-color:var(--line)}
+.t-ready{color:var(--mute);border-color:#3a463d}
+.t-na{color:#7d867a;border-color:#2e3830}
+.kind{font-size:12px;color:var(--mute);display:block}
+.miss{columns:3 220px;column-gap:24px;padding:0;margin:0;list-style:none}
+.miss li{break-inside:avoid;padding:6px 0;border-bottom:1px solid #22312a}
+.miss li small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:999px;border:1px solid #3f6e2e;color:var(--green);font-size:13px}
+.note{font-size:14px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--gold);min-height:32px}
+.err{color:#ffb4a8}
+.ckhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:start;margin-bottom:12px}
+.ckhead h2{margin-bottom:4px}
+.disc{margin-top:14px;border-top:1px solid #2b3a30;padding-top:10px}
+.disc summary{font-weight:700}
+.disc select{min-height:44px;max-width:100%;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#0e1914;color:var(--ink);font:16px "Alegreya Sans",sans-serif}
+.disc code{display:block;margin:8px 0;padding:8px 10px;background:#0b1310;border:1px solid #2b3a30;border-radius:8px;color:var(--gold);overflow-wrap:anywhere}
+.dline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mapbtns{display:flex;gap:6px}.mapbtns .btn{min-width:44px;justify-content:center;font-weight:700}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+.mapbox{position:relative;aspect-ratio:10/7;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#d4bd7c;touch-action:none;cursor:grab;box-shadow:inset 0 0 40px #5a3d1866}
+.mapbox:active{cursor:grabbing}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.reg{cursor:pointer}.reg:focus{outline:none}
+.reg .bn{fill:#efe0b0;stroke:#4a3a1f;stroke-width:1.5}
+.reg:hover .bn,.reg:focus .bn{fill:#fff0c4}
+.reg.sel .bn{fill:#ffe39a;stroke:#b8860b;stroke-width:3}
+.reg.full .bn{fill:#d6ecb4}
+.bt{font:700 15px Cinzel,Georgia,serif;fill:#2a1d05}
+.ct{font:700 12px "Alegreya Sans",sans-serif;fill:#efe7d2}.ct.ok{fill:#8fe06a}
+.mapprog{display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--gold);background:#16140ccc;color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.mapdetail{max-height:560px;overflow:auto;padding-right:4px}
+.mapdetail h3{margin-top:14px}
+.cklist.one{columns:1}
+@media(max-width:860px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mapbox{aspect-ratio:4/5}}
+.cktot{display:flex;align-items:baseline;gap:10px;margin:0;color:var(--mute)}
+.cktot .big{font-size:clamp(32px,4vw,44px)}
+.cktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+.cktile{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:10px 12px 14px;border-radius:10px;border:1px solid #2b3a30;background:#0e1914;color:var(--ink);font:500 14px/1.2 "Alegreya Sans",sans-serif;text-align:left;cursor:pointer;overflow:hidden}
+.cktile b{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cktile i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--gold2)}
+.cktile.full{border-color:#3f6e2e}.cktile.full i{background:var(--green)}
+.cktile.on{border-color:var(--gold);background:#2a2412}
+.cktile:hover{border-color:var(--gold)}
+.cktile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#0e1914;color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.tab b{color:var(--gold);margin-left:6px}
+.tab[aria-selected=true]{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.tab[aria-selected=true] b{color:#1b1405}
+.tab:focus-visible,.chk input:focus-visible,#ckq:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cktools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#ckq{flex:1 1 240px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#0e1914;color:var(--ink);font:16px "Alegreya Sans",sans-serif}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input,.cklist input{width:20px;height:20px;accent-color:var(--gold)}
+.cklist{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:24px}
+.cklist li{break-inside:avoid;border-top:1px solid #22312a}
+.cklist label{display:grid;grid-template-columns:22px 2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.cklist .n{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.cklist small{display:block;color:var(--mute);font-size:13px}
+.cklist li.done .t{color:var(--mute);text-decoration:line-through;text-decoration-color:#6d5a2b}
+.cklist li.unk .t{color:#7d867a;font-style:italic}
+.empty-box{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center;margin-top:22px;padding:28px}
+.empty-box svg{width:100%;height:auto}
+.empty-box h2{font-size:clamp(24px,3vw,32px)}
+.empty-box p{max-width:60ch}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+body.is-empty .hero,body.is-empty main{display:none}
+body:not(.is-empty) #empty{display:none}
+@media(max-width:600px){.empty-box{grid-template-columns:minmax(0,1fr)}.empty-box svg{max-width:160px}}
+.langs{display:flex;gap:4px}
+.lang{padding:0 12px;font-weight:700}
+.lang[aria-pressed=true]{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.arow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid #22312a}
+.arow svg{width:30px;height:30px}
+.arow .bar{margin:6px 0 2px}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.tri{grid-template-columns:minmax(0,1fr)}.legend{grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.legend span{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:y .9s ease,height .9s ease}}
+</style>
+</head>
+<body class="is-empty">
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 data-t>Diário de Hyrule</h1>
+      <p class="mute" id="sub"></p>
+    </div>
+    <div class="files" id="drop">
+      <div class="langs" role="group" aria-label="Idioma / Language / Idioma"><button class="btn lang" data-l="pt" type="button">PT</button><button class="btn lang" data-l="en" type="button">EN</button><button class="btn lang" data-l="es" type="button">ES</button></div>
+      <label class="btn"><span data-t>Abrir save</span><input type="file" id="fFiles" accept=".sav" multiple></label>
+      <label class="btn"><span data-t>Abrir pasta do save</span><input type="file" id="fDir" webkitdirectory></label>
+    </div>
+  </div>
+  <p class="err" id="err" hidden></p>
+
+  <section class="frame empty-box" id="empty">
+    <svg viewBox="0 0 400 350" aria-hidden="true"><g fill="none" stroke="#e2bd5a" stroke-width="3"><path d="M200 6L298 173H102z"/><path d="M100 177L198 344H2z"/><path d="M300 177L398 344H202z"/></g></svg>
+    <div>
+      <h2 data-t>Carregue seu save para começar</h2>
+      <p data-t>Escolha a pasta do save, ou selecione o progress.sav e o caption.sav juntos (Ctrl ou Shift + clique). Também dá para arrastar os arquivos para esta página. O caption.sav traz a miniatura e o local onde você salvou.</p>
+      <div class="files" style="margin-top:16px">
+        <label class="btn primary"><span data-t>Abrir save</span><input type="file" id="fFiles2" accept=".sav" multiple></label>
+        <label class="btn"><span data-t>Abrir pasta do save</span><input type="file" id="fDir2" webkitdirectory></label>
+      </div>
+      <p class="note" style="margin-top:14px" data-t>Os arquivos são lidos só no seu navegador; nada é enviado.</p>
+    </div>
+  </section>
+
+  <div class="hero">
+    <section class="frame" aria-label="Conclusão geral">
+      <div class="tri">
+        <svg id="triforce" viewBox="0 0 400 350" role="img" aria-label="Triforce de conclusão"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+    <section class="frame save" aria-label="Arquivo salvo">
+      <div class="shot"><img id="thumb" alt="Miniatura do save"><div class="cap" id="loc"></div></div>
+      <div class="stats" id="stats"></div>
+    </section>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap grid2">
+  <section class="frame"><h2 data-t>Inventário</h2><div id="inv"></div></section>
+  <section class="frame"><h2 data-t>Status da missão</h2><div id="quest"></div></section>
+  <section class="frame"><h2 data-t>Equipamento e melhorias</h2><div id="equip"></div></section>
+  <section class="frame"><h2 data-t>Máscaras e trocas</h2><div id="masks"></div></section>
+  <section class="frame"><h2 data-t>Missões e minigames</h2><table class="quests" id="missions"></table>
+    <p class="note" data-t style="margin-top:10px">“Em andamento” quer dizer que o jogo registrou uma etapa intermediária dessa missão.</p></section>
+  <section class="frame"><h2 data-t>Por categoria</h2><div id="cats"></div></section>
+  <section class="frame" style="grid-column:1/-1"><h2 data-t>Munição e garrafas</h2><div class="grid2" id="ammo"></div></section>
+  <section class="frame" style="grid-column:1/-1" id="mapsec">
+    <div class="ckhead"><h2 data-t>Mapa de Hyrule</h2>
+      <div class="mapbtns"><button type="button" class="btn" id="mzin" aria-label="Zoom +">+</button><button type="button" class="btn" id="mzout" aria-label="Zoom −">−</button><button type="button" class="btn" id="mreset"><span data-t>Mapa inteiro</span></button></div></div>
+    <div class="mapwrap">
+      <div><div class="mapbox"><svg id="hmap" role="img" aria-label="Hyrule"></svg></div><button type="button" class="mapprog" id="mapprog"></button></div>
+      <div id="mapdetail" class="mapdetail"></div>
+    </div>
+  </section>
+  <section class="frame" style="grid-column:1/-1" id="ck">
+    <div class="ckhead"><h2 data-t>Checklist 100%</h2><p class="cktot" id="cktotal"></p></div>
+    <div class="cktiles" id="cktabs"></div>
+    <div class="cktools">
+      <input type="search" id="ckq" data-tp="Buscar por nome ou região" placeholder="Buscar por nome ou região" aria-label="Buscar">
+      <label class="chk"><input type="checkbox" id="ckhide"> <span data-t>Ocultar concluídos</span></label>
+      <button type="button" class="btn" id="ckreset"><span data-t>Limpar marcações</span></button>
+    </div>
+    <div id="ckbar"></div>
+    <ul class="cklist" id="cklist"></ul>
+    <p class="note" id="ckhint" style="margin-top:12px"></p>
+    <details class="disc" id="disc"><summary data-t>Descobrir uma Skulltula ou Peça de Coração</summary>
+      <p class="note" data-t>Carregue o progress.sav de logo antes e o de logo depois de pegar uma única Skulltula ou Peça de Coração. O app encontra o que mudou no save e você escolhe qual foi. A partir daí ela é marcada sozinha.</p>
+      <div class="files" style="margin:10px 0">
+        <label class="btn"><span data-t>Save de antes</span><input type="file" id="dBefore" accept=".sav"></label>
+        <label class="btn"><span data-t>Save de depois</span><input type="file" id="dAfter" accept=".sav"></label>
+      </div>
+      <div id="dOut" class="note"></div>
+    </details>
+    <p class="note" data-t>O que o save permite confirmar é marcado sozinho (etiqueta “pelo save”). O resto você marca à mão, e as marcações ficam guardadas neste navegador. Se você mudar algo que veio do save, a sua escolha prevalece.</p>
+  </section>
+  <section class="frame" style="grid-column:1/-1"><h2 data-t>O que falta pegar</h2><ul class="miss" id="missing"></ul></section>
+  <section class="frame" style="grid-column:1/-1">
+    <h2 data-t>Sobre a leitura</h2>
+    <p class="note" data-t>O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. Alguns itens ainda não tiveram o nome interno identificado (Lente da Verdade). Bombas, sementes, nozes, galhos, a garrafa A, o nível das bolsas e os limites de capacidade foram localizados pelo hash, comparando dois saves com os valores de um editor de save, por isso ficam fora das porcentagens. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.</p>
+    <details style="margin-top:10px"><summary data-t>Dados brutos do arquivo</summary><div class="note" id="raw"></div></details>
+  </section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString(LOCALE[LANG]);
+const pct=x=>Math.round(x*100);
+
+function mm3(str){const b=new TextEncoder().encode(str);let h=0,i=0,k;const c1=0xcc9e2d51,c2=0x1b873593,n=b.length&~3;
+ for(;i<n;i+=4){k=b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]<<24;k=Math.imul(k,c1);k=k<<15|k>>>17;k=Math.imul(k,c2);h^=k;h=h<<13|h>>>19;h=(Math.imul(h,5)+0xe6546b64)|0}
+ k=0;switch(b.length&3){case 3:k^=b[i+2]<<16;case 2:k^=b[i+1]<<8;case 1:k^=b[i];k=Math.imul(k,c1);k=k<<15|k>>>17;k=Math.imul(k,c2);h^=k}
+ h^=b.length;h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0}
+
+function parse(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x01020304)throw new Error(L('Este arquivo não parece um save desse jogo (assinatura diferente).'));
+ const end=dv.getUint32(8,true),map=new Map(),types={};let t=0;
+ for(let p=0x28;p<end;p+=8){const h=dv.getUint32(p,true),v=dv.getUint32(p+4,true);if(h===0){t=v;continue}map.set(h,{t,v});types[t]=(types[t]||0)+1}
+ const cstr=(o,n)=>{const a=new Uint8Array(buf,o,n);const z=a.indexOf(0);return new TextDecoder().decode(a.subarray(0,z<0?n:z))};
+ const S={12:16,14:32,16:64};
+ return {map,types,buf,dv,
+  has:k=>map.has(mm3(k)),
+  bool:k=>{const e=map.get(mm3(k));return e&&e.t===0?e.v===1:null},
+  int:k=>{const e=map.get(mm3(k));return e&&e.t===2?(e.v|0):null},
+  str:k=>{const e=map.get(mm3(k));return e&&S[e.t]?cstr(e.v,S[e.t]):null},
+  enm:k=>{const e=map.get(mm3(k));return e&&e.t===6?e.v:null},
+  intH:h=>{const e=map.get(h);return e&&e.t===2?(e.v|0):null},
+  strH:h=>{const e=map.get(h);return e&&S[e.t]?cstr(e.v,S[e.t]):null},
+  enmH:h=>{const e=map.get(h);return e&&e.t===6?e.v:null},
+  strings:t=>[...map.values()].filter(e=>e.t===t).map(e=>cstr(e.v,S[t])),
+  binary:()=>[...map.values()].filter(e=>e.t===18).map(e=>new Uint8Array(buf,e.v+4,dv.getUint32(e.v,true))),
+  /* lista de chaves de 64 bits ligadas (Bool64bitKey): é aqui que ficam as Skulltulas, em pares k e k+2 */
+  k64:(()=>{let set=null;return ()=>{if(set)return set;set=new Set();const e=[...map.values()].find(x=>x.t===32);if(!e)return set;
+    for(let o=e.v;o+8<=buf.byteLength;o+=8)set.add(dv.getBigUint64(o,true).toString(16).padStart(16,'0'));return set}})(),
+  gsPairs(){const s=this.k64();return [...s].filter(k=>s.has((BigInt('0x'+k)+2n).toString(16).padStart(16,'0')))}}}
+
+/* ---------- catalogue ---------- */
+const C={sword:'#c9d3dc',gold:'#e2bd5a',green:'#6cc24a',red:'#e0473b',blue:'#58a6e6',purple:'#a77be0',orange:'#f08a3c',brown:'#a5784b',white:'#f3efe4',pink:'#f29bc2',teal:'#4cc7b8',gray:'#9aa39a',yellow:'#f5d547'};
+const ICON={
+ sword:c=>`<path d="M17 3l3 3-9 9-3-3z" fill="${c}"/><path d="M6 12l6 6-2 2-6-6z" fill="${C.brown}"/><path d="M5 19l-2 2" stroke="${C.gold}" stroke-width="3"/>`,
+ shield:c=>`<path d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z" fill="${c}"/><path d="M12 6l3 5h-6z" fill="#fff6"/>`,
+ gem:c=>`<path d="M12 2l7 7-7 13L5 9z" fill="${c}"/><path d="M12 2l3 7h-6z" fill="#fff7"/>`,
+ medal:c=>`<circle cx="12" cy="13" r="8" fill="${c}"/><circle cx="12" cy="13" r="4" fill="#0006"/><path d="M9 2h6l-1 4h-4z" fill="${C.gold}"/>`,
+ note:c=>`<path d="M9 18V5l11-2v12" stroke="${c}" stroke-width="2.4" fill="none"/><circle cx="6.5" cy="18" r="3" fill="${c}"/><circle cx="17.5" cy="15" r="3" fill="${c}"/>`,
+ mask:c=>`<path d="M3 7c3-3 15-3 18 0 0 8-4 13-9 13S3 15 3 7z" fill="${c}"/><ellipse cx="8.5" cy="10" rx="2" ry="1.4" fill="#0009"/><ellipse cx="15.5" cy="10" rx="2" ry="1.4" fill="#0009"/>`,
+ bag:c=>`<path d="M7 7h10l2 13H5z" fill="${c}"/><path d="M9 7c0-4 6-4 6 0" stroke="${c}" stroke-width="2" fill="none"/>`,
+ bottle:c=>`<path d="M10 2h4v5l3 4v10H7V11l3-4z" fill="${c}"/><rect x="9.5" y="1" width="5" height="3" fill="${C.brown}"/>`,
+ ocarina:c=>`<ellipse cx="12" cy="14" rx="9" ry="6" fill="${c}"/><circle cx="9" cy="13" r="1.2" fill="#0008"/><circle cx="13" cy="12" r="1.2" fill="#0008"/><path d="M19 10l3-3" stroke="${c}" stroke-width="3"/>`,
+ bomb:c=>`<circle cx="11" cy="14" r="7" fill="${c}"/><path d="M15 8l3-3" stroke="${C.brown}" stroke-width="2"/><circle cx="19" cy="4" r="1.6" fill="${C.orange}"/>`,
+ bow:c=>`<path d="M6 3c9 4 9 14 0 18" stroke="${c}" stroke-width="2.6" fill="none"/><path d="M6 3v18" stroke="#ddd" stroke-width="1"/><path d="M3 12h17l-3-2m3 2l-3 2" stroke="${C.white}" stroke-width="1.6" fill="none"/>`,
+ arrow:c=>`<path d="M3 21L19 5" stroke="${C.brown}" stroke-width="2"/><path d="M21 3l-6 1 5 5z" fill="${c}"/><path d="M3 21l2-5 3 3z" fill="${c}"/>`,
+ hook:c=>`<rect x="3" y="10" width="11" height="5" rx="1" fill="${C.gray}"/><path d="M14 12.5h4" stroke="${c}" stroke-width="2"/><path d="M18 8l4 4.5-4 4.5" stroke="${c}" stroke-width="2.4" fill="none"/>`,
+ stick:c=>`<path d="M5 21L19 3" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+ nut:c=>`<circle cx="12" cy="13" r="7" fill="${c}"/><path d="M8 11c2-2 6-2 8 0" stroke="#0005" stroke-width="2" fill="none"/>`,
+ spell:c=>`<path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 21 12 17l-5.5 4L8 13.4 3 9l6.4-.6z" fill="${c}"/>`,
+ hammer:c=>`<rect x="3" y="4" width="13" height="8" rx="2" fill="${c}"/><path d="M10 12l8 9" stroke="${C.brown}" stroke-width="3"/>`,
+ glove:c=>`<path d="M6 21V10l2-6 2 5 1-6 2 6 1-5 2 6 2-3v14z" fill="${c}"/>`,
+ scale:c=>`<path d="M4 18c4-14 12-14 16 0z" fill="${c}"/><path d="M8 15c2-5 6-5 8 0" stroke="#fff6" fill="none"/>`,
+ tunic:c=>`<path d="M8 3h8l4 5-3 2v11H7V10L4 8z" fill="${c}"/>`,
+ egg:c=>`<ellipse cx="12" cy="13" rx="6.5" ry="8.5" fill="${c}"/><ellipse cx="10" cy="10" rx="2" ry="3" fill="#fff5"/>`,
+ item:c=>`<rect x="5" y="5" width="14" height="14" rx="3" fill="${c}"/>`,
+ wallet:c=>`<path d="M4 8h16v12H4z" fill="${c}"/><path d="M6 8l6-5 6 5" stroke="${c}" stroke-width="2" fill="none"/><circle cx="12" cy="14" r="2" fill="${C.gold}"/>`,
+ boot:c=>`<path d="M7 3h7v10l6 3v5H5V13z" fill="${c}"/><path d="M5 18h15" stroke="#0005" stroke-width="2"/>`,
+ card:c=>`<rect x="3" y="6" width="18" height="12" rx="2" fill="${c}"/><circle cx="9" cy="12" r="3" fill="#0006"/>`,
+ skull:c=>`<circle cx="12" cy="11" r="7" fill="${c}"/><rect x="8" y="16" width="8" height="5" fill="${c}"/><circle cx="9.5" cy="11" r="1.8" fill="#000a"/><circle cx="14.5" cy="11" r="1.8" fill="#000a"/>`};
+const icon=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k](c)}</svg>`;
+
+const I=(key,name,ic,col,extra={})=>({key,name,ic,col,...extra});
+const INVENTORY=[
+ I('Item_DekuStick','Galho Deku','stick',C.brown),I('Item_DekuNut','Noz Deku','nut',C.brown),I('Item_Bomb','Bombas','bomb',C.blue),
+ I('Item_BulletBag_Small','Estilingue das Fadas','bag',C.brown,{note:'deduzido da bolsa de sementes'}),I('Item_Quiver_Small','Arco das Fadas','bow',C.brown,{note:'deduzido da aljava'}),
+ I('Item_Arrow_Fire','Flecha de Fogo','arrow',C.orange),I('Item_Arrow_Ice','Flecha de Gelo','arrow',C.blue),I('Item_Arrow_Light','Flecha de Luz','arrow',C.yellow),
+ I('Item_DinFire',"Fogo de Din",'spell',C.red),I('Item_FaroreWind',"Vento de Farore",'spell',C.green),I('Item_NayruLove',"Amor de Nayru",'spell',C.blue),
+ I('Item_Ocarina_Fairy','Ocarina das Fadas','ocarina',C.brown),I('Item_Ocarina_Time','Ocarina do Tempo','ocarina',C.blue),
+ I('Item_Bombchu','Bombchu','bomb',C.purple),I('Item_Boomerang','Bumerangue','arrow',C.blue),I('Item_Hookshot','Hookshot','hook',C.red),I('Item_Longshot','Longshot','hook',C.blue),
+ I('Item_Hammer','Martelo Megaton','hammer',C.gray),I('Item_MagicBean','Feijões Mágicos','nut',C.pink),I('Item_Bottle','Garrafa','bottle',C.white)];
+const STONES=[I('Item_Stone_Forest','Esmeralda Kokiri','gem',C.green),I('Item_Stone_Fire','Rubi Goron','gem',C.red),I('Item_Stone_Water','Safira Zora','gem',C.blue)];
+const MEDALS=[I('Item_Medal_Forest','Medalhão da Floresta','medal',C.green),I('Item_Medal_Fire','Medalhão do Fogo','medal',C.red),I('Item_Medal_Water','Medalhão da Água','medal',C.blue),
+ I('Item_Medal_Spirit','Medalhão do Espírito','medal',C.orange),I('Item_Medal_Shadow','Medalhão das Sombras','medal',C.purple),I('Item_Medal_Light','Medalhão da Luz','medal',C.yellow)];
+const SONGS=[['ZeldaLullaby','Canção de Ninar de Zelda',C.purple],['EponaSong','Canção de Epona',C.orange],['SariaSong','Canção de Saria',C.green],['SunSong','Canção do Sol',C.yellow],['TimeSong','Canção do Tempo',C.blue],['StormSong','Canção das Tempestades',C.gray],
+ ['ForestMinuet','Minueto da Floresta',C.green],['FireBolero','Bolero do Fogo',C.red],['WaterSerenade','Serenata da Água',C.blue],['SpiritRequiem','Réquiem do Espírito',C.orange],['ShadowNocturne','Noturno das Sombras',C.purple],['LightPrelude','Prelúdio da Luz',C.yellow]]
+ .map(([k,n,c])=>I('Item_Melody_'+k,n,'note',c));
+const QUESTX=[I('Item_AgonyStone','Pedra da Agonia','gem',C.gray),I('Item_Token_Gerudo','Cartão de Sócio Gerudo','card',C.purple),I('Item_Token_Gold','Skulltula Dourada (1ª)','skull',C.gold),I('Item_Melody_ScarecrowSong','Canção do Espantalho','note',C.brown)];
+const SWORDS=[I('Weapon_Sword_Kokiri','Espada Kokiri','sword',C.sword),I('Weapon_Sword_Master','Espada Mestra','sword',C.blue),I('Weapon_Sword_Giant','Faca do Gigante','sword',C.white),I('Weapon_Sword_Biggoron','Espada Biggoron','sword',C.gold)];
+const SHIELDS=[I('Weapon_Shield_Deku','Escudo Deku','shield',C.brown),I('Weapon_Shield_Hylian','Escudo Hyliano','shield',C.blue),I('Weapon_Shield_Mirror','Escudo Espelhado','shield',C.sword)];
+const GEAR=[I('','Túnica Kokiri','tunic',C.green,{always:true}),I('Armor_Adult_Goron','Túnica Goron','tunic',C.red),I('Armor_Adult_Zora','Túnica Zora','tunic',C.blue),
+ I('Armor_Child_Gauntlet_Goron','Bracelete Goron','glove',C.brown),I('Armor_Adult_Gauntlet_Silver','Manoplas de Prata','glove',C.sword),I('Armor_Adult_Gauntlet_Gold','Manoplas de Ouro','glove',C.gold),
+ I('Item_Scale_Silver','Escama de Prata','scale',C.sword),I('Item_Scale_Gold','Escama de Ouro','scale',C.gold),
+ I('Armor_Adult_HeavyBoot','Botas de Ferro','boot',C.gray),I('Armor_Adult_HoverBoot','Botas Voadoras','boot',C.yellow)];
+const UPG=[['Item_Wallet','Carteira','wallet',[200,500,1000],'rupias'],['Item_BombBag','Bolsa de bombas','bag',[20,30,40],'bombas'],['Item_BulletBag','Bolsa de sementes','bag',[30,40,50],'sementes'],
+ ['Item_Quiver','Aljava','bow',[30,40,50],'flechas'],['Item_StickBag','Galhos Deku','stick',[10,20,30],'galhos'],['Item_NutBag','Nozes Deku','nut',[20,30,40],'nozes']];
+const MASKS=[['Keaton','Máscara Keaton',C.orange],['Skull','Máscara de Caveira',C.white],['Spooky','Máscara Assustadora',C.green],['Bunny','Capuz de Coelho',C.pink],['Goron','Máscara Goron',C.brown],['Zora','Máscara Zora',C.blue],['Gerudo','Máscara Gerudo',C.purple],['Truth','Máscara da Verdade',C.gold]]
+ .map(([k,n,c])=>I('Armor_Child_Mask_'+k,n,'mask',c));
+const TRADE_C=[I('Item_WeirdEgg','Ovo Estranho','egg',C.white),I('Item_ZeldaLetter','Carta de Zelda','card',C.white)];
+const TRADE_A=[I('Item_PocketEgg','Ovo de Bolso','egg',C.white),I('Item_PocketCucco','Cuco de Bolso','egg',C.orange),I('Item_CojiroCucco','Cojiro','egg',C.blue),I('Item_OddMushroom','Cogumelo Estranho','item',C.purple),
+ I('Item_PoacherSaw','Serra do Caçador','item',C.gray),I('Item_BrokenSword','Espada Goron Quebrada','sword',C.gray),I('Item_Prescription','Receita','card',C.white),I('Item_EyeballFrog','Sapo Olhudo','item',C.green),I('Item_ClaimCheck','Comprovante','card',C.gold)];
+const BOTTLES=[['Fairy','Fada'],['Bug','Insetos'],['Fish','Peixe'],['Poe','Poe'],['BigPoe','Grande Poe'],['RedPotion','Poção vermelha'],['GreenPotion','Poção verde'],['BluePotion','Poção azul'],['Milk','Leite Lon Lon'],['BlueFire','Fogo azul'],['Letter','Carta de Ruto']];
+const MISSIONS=[['Step_Meet_DekuTree','Encontrar a Grande Árvore Deku','História'],['Step_DoorOfTime','Abrir a Porta do Tempo','História'],['Step_Get_Epona','Conseguir a Epona','História'],['Step_Meet_GreatFairy','Visitar as Grandes Fadas','História'],['Step_Defeat_Ganon','Derrotar Ganon','História'],
+ ['Step_SubEvent_MaskSalesman','Loja da Máscara Feliz','Missão paralela'],['Step_SubEvent_GetStormSong','Canção das Tempestades (moinho)','Missão paralela'],['Step_SubEvent_GetScarecrow','Canção do Espantalho','Missão paralela'],['Step_SubEvent_GetFireArrow','Flecha de Fogo (Lago Hylia)','Missão paralela'],['Step_SubEvent_GetIceArrow','Flecha de Gelo','Missão paralela'],['Step_SubEvent_RunningRace','Corrida com o Homem que Corre','Missão paralela'],
+ ['Step_Minigame_CatchCucco','Recolher os cucos de Anju','Minigame'],['Step_MiniGame_Fishing','Lago de pesca','Minigame'],['Step_MiniGame_BombchuBowling','Boliche de Bombchu','Minigame'],['Step_MiniGame_DampeRace','Corrida com o fantasma de Dampé','Minigame'],['Step_Minigame_HorsebackArchery','Arco e flecha a cavalo','Minigame']];
+const ST={[0x57b849f0]:['Bloqueada','t-na',0],[mm3('Playing')]:['Em andamento','t-prog',.5],[mm3('Complete')]:['Concluída','t-done',1],[mm3('Ready')]:['Não iniciada','t-ready',0],[mm3('Wait')]:['Aguardando','t-ready',0],[mm3('None')]:['Bloqueada','t-na',0],[mm3('Empty')]:['Bloqueada','t-na',0]};
+const LOCS={'Graveyard':'Cemitério de Kakariko','Village':'Vila Kakariko','Kokiri':'Floresta Kokiri','DodongoCavern':'Caverna dos Dodongos','DekuTree':'Grande Árvore Deku'};
+
+/* ---------- traduções: texto em português → [inglês, espanhol] ---------- */
+const TR={
+'Diário de Hyrule':['Hyrule Journal','Diario de Hyrule'],
+'Abrir progress.sav':['Open progress.sav','Abrir progress.sav'],
+'Abrir caption.sav':['Open caption.sav','Abrir caption.sav'],
+'Inventário':['Inventory','Inventario'],
+'Status da missão':['Quest status','Estado de la misión'],
+'Equipamento e melhorias':['Equipment and upgrades','Equipo y mejoras'],
+'Máscaras e trocas':['Masks and trading','Máscaras e intercambios'],
+'Missões e minigames':['Quests and minigames','Misiones y minijuegos'],
+'Por categoria':['By category','Por categoría'],
+'Munição e garrafas':['Ammo and bottles','Munición y botellas'],
+'O que falta pegar':['Still missing','Lo que falta conseguir'],
+'Sobre a leitura':['About the reading','Sobre la lectura'],
+'Dados brutos do arquivo':['Raw file data','Datos brutos del archivo'],
+'“Em andamento” quer dizer que o jogo registrou uma etapa intermediária dessa missão.':['“In progress” means the game recorded an intermediate step of that quest.','«En curso» significa que el juego registró una etapa intermedia de esa misión.'],
+'O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. Alguns itens ainda não tiveram o nome interno identificado (Lente da Verdade). Bombas, sementes, nozes, galhos, a garrafa A, o nível das bolsas e os limites de capacidade foram localizados pelo hash, comparando dois saves com os valores de um editor de save, por isso ficam fora das porcentagens. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.':
+ ['The save uses the data format of the Switch Zelda engine: each value is stored under the Murmur3 hash of its name. This journal hashes the known names and reads the values straight from the file, in your browser; nothing is sent anywhere. Some items still have no identified internal name (Lens of Truth), so they are left out of the percentages. Bombs, seeds, nuts, sticks, bottle A, bag levels and capacity limits were located by hash, comparing two saves against the values shown by a save editor. The Slingshot and Bow are inferred from the first seed bag and the first quiver.',
+  'El save usa el formato de datos del motor de Zelda de Switch: cada dato se guarda con el hash (Murmur3) de su nombre. Este diario calcula los hashes de los nombres conocidos y lee los valores directamente del archivo, en tu navegador; no se envía nada fuera. Algunos objetos aún no tienen el nombre interno identificado (Lente de la Verdad), por eso quedan fuera de los porcentajes. Bombas, semillas, nueces, palos, la botella A, el nivel de las bolsas y los límites de capacidad se localizaron por hash, comparando dos saves con los valores de un editor de partidas. El Tirachinas y el Arco se deducen de la primera bolsa de semillas y del primer carcaj.'],
+'Galho Deku':['Deku Stick','Palo Deku'],'Noz Deku':['Deku Nut','Nuez Deku'],'Bombas':['Bombs','Bombas'],'Estilingue das Fadas':['Fairy Slingshot','Tirachinas de las hadas'],'Arco das Fadas':['Fairy Bow','Arco de las hadas'],
+'Flecha de Fogo':['Fire Arrow','Flecha de fuego'],'Flecha de Gelo':['Ice Arrow','Flecha de hielo'],'Flecha de Luz':['Light Arrow','Flecha de luz'],
+'Fogo de Din':["Din's Fire",'Fuego de Din'],'Vento de Farore':["Farore's Wind",'Viento de Farore'],'Amor de Nayru':["Nayru's Love",'Amor de Nayru'],
+'Ocarina das Fadas':['Fairy Ocarina','Ocarina de las hadas'],'Ocarina do Tempo':['Ocarina of Time','Ocarina del Tiempo'],'Bombchu':['Bombchu','Bombchu'],'Bumerangue':['Boomerang','Bumerán'],
+'Hookshot':['Hookshot','Gancho'],'Longshot':['Longshot','Gancho largo'],'Martelo Megaton':['Megaton Hammer','Martillo Megatón'],'Feijões Mágicos':['Magic Beans','Judías mágicas'],'Garrafa':['Bottle','Botella'],
+'Esmeralda Kokiri':["Kokiri's Emerald",'Esmeralda Kokiri'],'Rubi Goron':["Goron's Ruby",'Rubí Goron'],'Safira Zora':["Zora's Sapphire",'Zafiro Zora'],
+'Medalhão da Floresta':['Forest Medallion','Medallón del Bosque'],'Medalhão do Fogo':['Fire Medallion','Medallón del Fuego'],'Medalhão da Água':['Water Medallion','Medallón del Agua'],'Medalhão do Espírito':['Spirit Medallion','Medallón del Espíritu'],'Medalhão das Sombras':['Shadow Medallion','Medallón de la Sombra'],'Medalhão da Luz':['Light Medallion','Medallón de la Luz'],
+'Canção de Ninar de Zelda':["Zelda's Lullaby",'Nana de Zelda'],'Canção de Epona':["Epona's Song",'Canción de Epona'],'Canção de Saria':["Saria's Song",'Canción de Saria'],'Canção do Sol':["Sun's Song",'Canción del Sol'],'Canção do Tempo':['Song of Time','Canción del Tiempo'],'Canção das Tempestades':['Song of Storms','Canción de la Tormenta'],
+'Minueto da Floresta':['Minuet of Forest','Minueto del Bosque'],'Bolero do Fogo':['Bolero of Fire','Bolero del Fuego'],'Serenata da Água':['Serenade of Water','Serenata del Agua'],'Réquiem do Espírito':['Requiem of Spirit','Réquiem del Espíritu'],'Noturno das Sombras':['Nocturne of Shadow','Nocturno de la Sombra'],'Prelúdio da Luz':['Prelude of Light','Preludio de la Luz'],
+'Pedra da Agonia':['Stone of Agony','Piedra de la Agonía'],'Cartão de Sócio Gerudo':["Gerudo's Card",'Pase de socio gerudo'],'Skulltula Dourada (1ª)':['Gold Skulltula (first)','Skulltula dorada (1.ª)'],'Canção do Espantalho':["Scarecrow's Song",'Canción del Espantapájaros'],
+'Espada Kokiri':['Kokiri Sword','Espada Kokiri'],'Espada Mestra':['Master Sword','Espada Maestra'],'Faca do Gigante':["Giant's Knife",'Cuchillo del gigante'],'Espada Biggoron':["Biggoron's Sword",'Espada de Biggoron'],
+'Escudo Deku':['Deku Shield','Escudo Deku'],'Escudo Hyliano':['Hylian Shield','Escudo hyliano'],'Escudo Espelhado':['Mirror Shield','Escudo espejo'],
+'Túnica Kokiri':['Kokiri Tunic','Túnica Kokiri'],'Túnica Goron':['Goron Tunic','Túnica Goron'],'Túnica Zora':['Zora Tunic','Túnica Zora'],'Bracelete Goron':["Goron's Bracelet",'Brazalete Goron'],'Manoplas de Prata':['Silver Gauntlets','Guanteletes de plata'],'Manoplas de Ouro':['Golden Gauntlets','Guanteletes de oro'],'Escama de Prata':['Silver Scale','Escama de plata'],'Escama de Ouro':['Golden Scale','Escama de oro'],
+'Carteira':['Wallet','Bolsa de rupias'],'Bolsa de bombas':['Bomb Bag','Bolsa de bombas'],'Bolsa de sementes':['Bullet Bag','Bolsa de semillas'],'Aljava':['Quiver','Carcaj'],'Galhos Deku':['Deku Sticks','Palos Deku'],'Nozes Deku':['Deku Nuts','Nueces Deku'],
+'rupias':['rupees','rupias'],'bombas':['bombs','bombas'],'sementes':['seeds','semillas'],'flechas':['arrows','flechas'],'galhos':['sticks','palos'],'nozes':['nuts','nueces'],
+'Máscara Keaton':['Keaton Mask','Máscara Keaton'],'Máscara de Caveira':['Skull Mask','Máscara de calavera'],'Máscara Assustadora':['Spooky Mask','Máscara siniestra'],'Capuz de Coelho':['Bunny Hood','Capucha de conejo'],'Máscara Goron':['Goron Mask','Máscara Goron'],'Máscara Zora':['Zora Mask','Máscara Zora'],'Máscara Gerudo':['Gerudo Mask','Máscara Gerudo'],'Máscara da Verdade':['Mask of Truth','Máscara de la verdad'],
+'Ovo Estranho':['Weird Egg','Huevo extraño'],'Carta de Zelda':["Zelda's Letter",'Carta de Zelda'],'Ovo de Bolso':['Pocket Egg','Huevo de bolsillo'],'Cuco de Bolso':['Pocket Cucco','Cuco de bolsillo'],'Cojiro':['Cojiro','Cojiro'],'Cogumelo Estranho':['Odd Mushroom','Seta extraña'],
+'Serra do Caçador':["Poacher's Saw",'Sierra del cazador furtivo'],'Espada Goron Quebrada':["Broken Goron's Sword",'Espada Goron rota'],'Receita':['Prescription','Receta'],'Sapo Olhudo':['Eyeball Frog','Rana ocular'],'Comprovante':['Claim Check','Resguardo'],
+'Fada':['Fairy','Hada'],'Insetos':['Bugs','Insectos'],'Peixe':['Fish','Pez'],'Poe':['Poe','Poe'],'Grande Poe':['Big Poe','Gran Poe'],'Poção vermelha':['Red Potion','Poción roja'],'Poção verde':['Green Potion','Poción verde'],'Poção azul':['Blue Potion','Poción azul'],'Leite Lon Lon':['Lon Lon Milk','Leche Lon Lon'],'Meio leite':['Half Milk','Media leche'],'Fogo azul':['Blue Fire','Fuego azul'],'Carta de Ruto':["Ruto's Letter",'Carta de Ruto'],'Vazia':['Empty','Vacía'],'Sem garrafa':['No bottle','Sin botella'],'Garrafa presente':['Bottle present','Botella presente'],'Conteúdo desconhecido':['Unknown contents','Contenido desconocido'],
+'Encontrar a Grande Árvore Deku':['Meet the Great Deku Tree','Encontrar al Gran Árbol Deku'],'Abrir a Porta do Tempo':['Open the Door of Time','Abrir la Puerta del Tiempo'],'Conseguir a Epona':['Get Epona','Conseguir a Epona'],'Visitar as Grandes Fadas':['Visit the Great Fairies','Visitar a las Grandes Hadas'],'Derrotar Ganon':['Defeat Ganon','Derrotar a Ganon'],
+'Loja da Máscara Feliz':['Happy Mask Shop','Tienda de la Máscara Feliz'],'Canção das Tempestades (moinho)':['Song of Storms (windmill)','Canción de la Tormenta (molino)'],'Flecha de Fogo (Lago Hylia)':['Fire Arrow (Lake Hylia)','Flecha de fuego (Lago Hylia)'],'Corrida com o Homem que Corre':['Race the Running Man','Carrera contra el corredor'],
+'Recolher os cucos de Anju':["Gather Anju's Cuccos",'Recoger los cucos de Anju'],'Lago de pesca':['Fishing Pond','Estanque de pesca'],'Boliche de Bombchu':['Bombchu Bowling','Bolera Bombchu'],'Corrida com o fantasma de Dampé':["Dampé's ghost race",'Carrera contra el fantasma de Dampé'],'Arco e flecha a cavalo':['Horseback Archery','Tiro con arco a caballo'],
+'História':['Story','Historia'],'Missão paralela':['Side quest','Misión secundaria'],'Minigame':['Minigame','Minijuego'],
+'Concluída':['Complete','Completada'],'Não iniciada':['Not started','Sin empezar'],'Aguardando':['Waiting','En espera'],'Bloqueada':['Locked','Bloqueada'],'Em andamento':['In progress','En curso'],
+'Cemitério de Kakariko':['Kakariko Graveyard','Cementerio de Kakariko'],'Vila Kakariko':['Kakariko Village','Aldea Kakariko'],'Floresta Kokiri':['Kokiri Forest','Bosque Kokiri'],'Caverna dos Dodongos':["Dodongo's Cavern",'Caverna de los Dodongos'],'Grande Árvore Deku':['Great Deku Tree','Gran Árbol Deku'],'Local desconhecido':['Unknown location','Lugar desconocido'],
+'Pedras espirituais':['Spiritual Stones','Piedras espirituales'],'Medalhões':['Medallions','Medallones'],'Canções':['Songs','Canciones'],'Máscaras':['Masks','Máscaras'],'Sequências de troca':['Trading sequences','Secuencias de intercambio'],'Corações':['Hearts','Corazones'],'Equipamento':['Equipment','Equipo'],'Melhorias de capacidade':['Capacity upgrades','Mejoras de capacidad'],
+'Poder':['Power','Poder'],'Sabedoria':['Wisdom','Sabiduría'],'Coragem':['Courage','Valor'],'conclusão geral':['overall completion','progreso total'],
+'itens, equipamento e melhorias':['items, equipment and upgrades','objetos, equipo y mejoras'],'pedras, medalhões, canções e missões':['stones, medallions, songs and quests','piedras, medallones, canciones y misiones'],'máscaras, trocas e corações':['masks, trading and hearts','máscaras, intercambios y corazones'],
+'Rupias':['Rupees','Rupias'],'Magia':['Magic','Magia'],'Ainda não obtida':['Not obtained yet','Aún no obtenida'],'Equipado':['Equipped','Equipado'],
+'Conteúdos de garrafa já registrados':['Bottle contents recorded so far','Contenidos de botella registrados'],'Nenhum':['None','Ninguno'],'Outros':['Other','Otros'],'Espadas e escudos':['Swords and shields','Espadas y escudos'],'Roupas, botas, força e mergulho':['Clothing, boots, strength and diving','Ropa, botas, fuerza y buceo'],'Capacidade':['Capacity','Capacidad'],
+'Troca (criança)':['Trading (child)','Intercambio (niño)'],'Troca (adulto, rumo à Espada Biggoron)':["Trading (adult, toward Biggoron's Sword)",'Intercambio (adulto, hacia la Espada de Biggoron)'],
+'Munição':['Ammo','Munición'],'Garrafas':['Bottles','Botellas'],'Sementes Deku':['Deku Seeds','Semillas Deku'],'Bombchus':['Bombchus','Bombchus'],'Flechas':['Arrows','Flechas'],
+'Sem aljava ainda':['No quiver yet','Aún sin carcaj'],'Ainda não obtidos':['Not obtained yet','Aún no obtenidos'],'Sem bolsa ainda':['No bag yet','Aún sin bolsa'],'Capacidade conhecida; quantidade ainda não mapeada':['Capacity known; amount not mapped yet','Capacidad conocida; cantidad aún sin mapear'],
+'Conteúdo atual':['Current contents','Contenido actual'],'Ainda não mapeada':['Not mapped yet','Aún sin mapear'],'Chaves pequenas das masmorras e o conteúdo das garrafas B a E ainda não foram identificados no arquivo.':['Dungeon small keys and the contents of bottles B to E have not been identified in the file yet.','Las llaves pequeñas de las mazmorras y el contenido de las botellas B a E aún no se han identificado en el archivo.'],
+'Pedra espiritual':['Spiritual Stone','Piedra espiritual'],'Medalhão':['Medallion','Medallón'],'Canção':['Song','Canción'],'Espada':['Sword','Espada'],'Escudo':['Shield','Escudo'],'Máscara':['Mask','Máscara'],'Troca':['Trading','Intercambio'],'Missão':['Quest','Misión'],'Melhoria':['Upgrade','Mejora'],
+'Garrafa A':['Bottle A','Botella A'],'Garrafa B':['Bottle B','Botella B'],'Garrafa C':['Bottle C','Botella C'],'Garrafa D':['Bottle D','Botella D'],'Garrafa E':['Bottle E','Botella E'],
+'obtido':['obtained','obtenido'],'falta':['missing','falta'],
+'Este arquivo não parece um save desse jogo (assinatura diferente).':["This file doesn't look like a save from this game (different signature).",'Este archivo no parece un save de este juego (firma distinta).'],
+'Carregue seu save para começar':['Load your save to begin','Carga tu save para empezar'],
+'Escolha a pasta do save, ou selecione o progress.sav e o caption.sav juntos (Ctrl ou Shift + clique). Também dá para arrastar os arquivos para esta página. O caption.sav traz a miniatura e o local onde você salvou.':['Choose the save folder, or select progress.sav and caption.sav together (Ctrl or Shift + click). You can also drag the files onto this page. caption.sav adds the thumbnail and the place where you saved.','Elige la carpeta del save, o selecciona progress.sav y caption.sav juntos (Ctrl o Mayús + clic). También puedes arrastrar los archivos a esta página. El caption.sav añade la miniatura y el lugar donde guardaste.'],
+'Checklist 100%':['100% checklist','Checklist 100 %'],
+'Peças de Coração':['Heart Pieces','Piezas de corazón'],'Recipientes de Coração':['Heart Containers','Contenedores de corazón'],'Skulltulas Douradas':['Gold Skulltulas','Skulltulas doradas'],
+'Buscar por nome ou região':['Search by name or region','Buscar por nombre o región'],'Ocultar concluídos':['Hide completed','Ocultar completados'],'Limpar marcações':['Clear checkmarks','Borrar marcas'],
+'Local ainda não listado no guia':['Location not listed in the guide yet','Ubicación aún no listada en la guía'],'pelo save':['from save','por el save'],'Nada encontrado.':['Nothing found.','No se encontró nada.'],
+'Apagar todas as marcações manuais?':['Clear all manual checkmarks?','¿Borrar todas las marcas manuales?'],'Confirmar':['Confirm','Confirmar'],
+'O que o save permite confirmar é marcado sozinho (etiqueta “pelo save”). O resto você marca à mão, e as marcações ficam guardadas neste navegador. Se você mudar algo que veio do save, a sua escolha prevalece.':['Whatever the save can confirm is ticked automatically (“from save” tag). You tick the rest by hand, and your checkmarks are kept in this browser. If you change something that came from the save, your choice wins.','Lo que el save puede confirmar se marca solo (etiqueta «por el save»). El resto lo marcas a mano y las marcas se guardan en este navegador. Si cambias algo que vino del save, prevalece tu elección.'],
+'O save não indica quais Skulltulas foram pegas; marque à mão. As de número 77 a 100 usam os locais do Ocarina of Time original e podem ter mudado no remake.':["The save doesn't show which Skulltulas you've collected, so tick them by hand. Numbers 77 to 100 use the original Ocarina of Time locations and may differ in the remake.",'El save no indica qué Skulltulas has conseguido; márcalas a mano. Las números 77 a 100 usan las ubicaciones del Ocarina of Time original y pueden haber cambiado en el remake.'],
+'local do jogo original':['original game location','ubicación del juego original'],'Local ainda não listado':['Location not listed yet','Ubicación aún sin listar'],'manual':['manual','manual'],'Itens':['Items','Objetos'],
+'Botas Kokiri':['Kokiri Boots','Botas Kokiri'],'Botas de Ferro':['Iron Boots','Botas de hierro'],'Botas Voadoras':['Hover Boots','Botas levitadoras'],'Lente da Verdade':['Lens of Truth','Lente de la Verdad'],
+'Caverna de Gelo':['Ice Cavern','Caverna de hielo'],'Templo das Sombras':['Shadow Temple','Templo de las Sombras'],'Fundo do Poço':['Bottom of the Well','Fondo del pozo'],
+'Barriga de Lord Jabu-Jabu':["Inside Jabu-Jabu's Belly",'Tripa de Lord Jabu-Jabu'],'Templo da Floresta':['Forest Temple','Templo del Bosque'],'Templo do Fogo':['Fire Temple','Templo del Fuego'],'Templo da Água':['Water Temple','Templo del Agua'],'Templo do Espírito':['Spirit Temple','Templo del Espíritu'],
+'Campo de Treinamento Gerudo':['Gerudo Training Ground','Centro de Instrucción Gerudo'],'Castelo de Ganon':["Ganon's Castle",'Castillo de Ganon'],'Torre de Ganon':["Ganon's Tower",'Torre de Ganon'],
+'Garrafa 1':['Bottle 1','Botella 1'],'Garrafa 2':['Bottle 2','Botella 2'],'Garrafa 3':['Bottle 3','Botella 3'],'Garrafa 4':['Bottle 4','Botella 4'],'Garrafa 5':['Bottle 5','Botella 5'],
+'Cucos de Anju (Vila Kakariko)':["Anju's Cuccos (Kakariko Village)",'Cucos de Anju (Aldea Kakariko)'],'Super Cucos de Talon (Rancho Lon Lon)':["Talon's Super Cuccos (Lon Lon Ranch)",'Supercucos de Talon (Rancho Lon Lon)'],'Carta de Ruto (Domínio Zora)':["Ruto's Letter (Zora's Domain)",'Carta de Ruto (Región de los Zora)'],'Caçador de Poes (Mercado de Hyrule)':['Poe Collector (Hyrule Market)','Coleccionista de Poes (Mercado de Hyrule)'],'Local não informado':['Location not given','Ubicación no indicada'],
+'Grandes Fadas':['Great Fairies','Grandes Hadas'],'Grande Fada da Montanha da Morte':['Great Fairy of Death Mountain Trail','Gran Hada del Camino de la Montaña de la Muerte'],'Grande Fada do Castelo de Hyrule':['Great Fairy of Hyrule Castle','Gran Hada del Castillo de Hyrule'],'Grande Fada da Fonte de Zora':["Great Fairy of Zora's Fountain",'Gran Hada de la Fuente Zora'],'Grande Fada do Colosso do Deserto':['Great Fairy of the Desert Colossus','Gran Hada del Coloso del Desierto'],'Grande Fada da Cratera da Morte':['Great Fairy of Death Mountain Crater','Gran Hada del Cráter de la Montaña de la Muerte'],'Grande Fada do Castelo de Ganon':["Great Fairy outside Ganon's Castle",'Gran Hada junto al Castillo de Ganon'],
+'Medidor de magia':['Magic meter','Medidor de magia'],'Magia dupla':['Double magic','Magia doble'],'Defesa dupla':['Double defense','Defensa doble'],
+'Pedras e medalhões':['Stones and medallions','Piedras y medallones'],'Masmorras':['Dungeons','Mazmorras'],'Chefes':['Bosses','Jefes'],'Mini-chefes':['Mini-bosses','Minijefes'],'Missões paralelas':['Side quests','Misiones secundarias'],
+'Troca rumo à Espada Biggoron':["Trading quest for Biggoron's Sword",'Intercambio hacia la Espada de Biggoron'],'Casa da Skulltula':['House of Skulltula','Casa de las Skulltulas'],'Caça aos Grandes Poes':['Big Poe hunt','Caza de Grandes Poes'],'Campo de Hyrule':['Hyrule Field','Campo de Hyrule'],
+'Objetivo':['Objective','Objetivo'],'Despertar o Sábio do Fogo':['Awaken the Sage of Fire','Despertar al Sabio del Fuego'],'Despertar o Sábio da Água':['Awaken the Sage of Water','Despertar al Sabio del Agua'],'Despertar o Sábio das Sombras':['Awaken the Sage of Shadow','Despertar al Sabio de la Sombra'],'Despertar o Sábio do Espírito':['Awaken the Sage of Spirit','Despertar al Sabio del Espíritu'],'Despertar o Sábio da Luz':['Awaken the Sage of Light','Despertar al Sabio de la Luz'],'Ir ao Castelo de Hyrule':['Go to Hyrule Castle','Ir al Castillo de Hyrule'],
+'Despertar o Sábio da Floresta':['Awaken the Sage of Forest','Despertar al Sabio del Bosque'],
+'Conseguir a Safira Zora':["Get Zora's Sapphire",'Conseguir el Zafiro Zora'],
+'Descobrir uma Skulltula ou Peça de Coração':['Discover a Gold Skulltula or Heart Piece','Descubrir una Skulltula o Pieza de corazón'],
+'Carregue o progress.sav de logo antes e o de logo depois de pegar uma única Skulltula ou Peça de Coração. O app encontra o que mudou no save e você escolhe qual foi. A partir daí ela é marcada sozinha.':['Load the progress.sav from right before and right after picking up a single Gold Skulltula or Heart Piece. The app finds what changed in the save and you choose which one it was. From then on it is ticked automatically.','Carga el progress.sav de justo antes y justo después de conseguir una sola Skulltula o Pieza de corazón. La app encuentra lo que cambió en el save y tú eliges cuál fue. A partir de ahí se marca sola.'],
+'Save de antes':['Save before','Save de antes'],'Save de depois':['Save after','Save de después'],'Falta carregar o outro save.':['Load the other save too.','Falta cargar el otro save.'],
+'Qual foi?':['Which one was it?','¿Cuál fue?'],'Salvar':['Save','Guardar'],'Copiar código':['Copy code','Copiar código'],
+'Pronto! Ela agora é marcada sozinha. Para eu incluir no app para todo mundo, me mande este código:':['Done! It is now ticked automatically. To have it added to the app for everyone, send this code:','¡Listo! Ahora se marca sola. Para incluirla en la app para todos, envía este código:'],
+'Mapa de Hyrule':['Map of Hyrule','Mapa de Hyrule'],'Mapa inteiro':['Whole map','Mapa entero'],'Toque numa região do mapa para ver o que tem nela.':['Tap a region on the map to see what it holds.','Toca una región del mapa para ver lo que contiene.'],'Bosque Perdido':['Lost Woods','Bosque Perdido'],'Rancho Lon Lon':['Lon Lon Ranch','Rancho Lon Lon'],'Mercado e Castelo':['Market and Castle','Mercado y Castillo'],'Montanha da Morte':['Death Mountain','Montaña de la Muerte'],'Cidade Goron':['Goron City','Ciudad Goron'],'Rio Zora':['Zora River','Río Zora'],'Domínio Zora':["Zora's Domain",'Región de los Zora'],'Lago Hylia':['Lake Hylia','Lago Hylia'],'Vale Gerudo':['Gerudo Valley','Valle Gerudo'],'Deserto':['Desert','Desierto'],'Abrir save':['Open save','Abrir save'],'Abrir pasta do save':['Open save folder','Abrir carpeta del save'],
+'Nenhum progress.sav encontrado nos arquivos escolhidos.':['No progress.sav found in the selected files.','No se encontró ningún progress.sav en los archivos elegidos.'],
+'Os arquivos são lidos só no seu navegador; nada é enviado.':['Files are read only in your browser; nothing is uploaded.','Los archivos se leen solo en tu navegador; no se envía nada.'],
+'Abra o seu progress.sav (e o caption.sav) para ver o progresso.':['Open your progress.sav (and caption.sav) to see your progress.','Abre tu progress.sav (y el caption.sav) para ver tu progreso.']
+};
+/* frases com números */
+const TX={
+ pt:{ckgsread:(n,c)=>`Cada Skulltula é lida direto do save: ${n} pegas (o contador do jogo diz ${c}).`,ckgsid:(n,m)=>`O save tem ${n} Skulltulas identificáveis individualmente; ${m} das 100 já têm o local mapeado no app.`,mapprog:p=>`Progresso de conclusão ${p}%`,areaprog:p=>`Conclusão da área ${p}%`,dknown:(n,x)=>`Essa já é conhecida: nº ${n}, ${x}. Ela já é marcada sozinha.`,dnone:(a,b,c,d)=>`Entre os dois saves as Skulltulas foram de ${a} para ${b} e as Peças de ${c} para ${d}. Para descobrir, só uma delas pode aumentar, e em exatamente 1.`,dmany:n=>`Foram ${n} marcações novas entre os saves; use saves mais próximos, de logo antes e logo depois.`,dfound:(k,a,b,n)=>`${k}: ${a} → ${b}. ${n} marcações novas no save. Qual você pegou?`,ckhp:(n,m)=>`O save registra ${n} Peças de Coração, e esse número já entra no total. O jogo não diz quais foram; marque na lista as que você lembra (${m} marcadas).`,ckgs:(n,m)=>`O save registra ${n} Skulltulas Douradas, e esse número já entra no total. O jogo não diz quais foram; marque na lista as que você lembra (${m} marcadas). As de número 77 a 100 usam os locais do jogo original.`,gsleft:n=>`Mais ${n} Skulltulas Douradas`,lvlonly:l=>`nível ${l}`,ckauto:(k,t)=>`${k} de ${t} itens desta categoria são conferidos pelo save; os demais são marcados à mão.`,ckhpsave:n=>`Pelos corações do save, você deve ter cerca de ${n} peças.`,ckdone:(d,t)=>`${d} de ${t} concluídos`,ckhearts:(h,q,sv)=>`Pela checklist você teria ${h} corações${q?` e ${q}/4 de peça`:''}${sv!=null?`; o save mostra ${sv}.`:'.'}`,cktotal:(n,t)=>`${n} de ${t} itens concluídos`,sub:(a,s,st,m)=>`${a?'Link adulto':'Link criança'} · ${s} canções · ${st}/3 pedras espirituais · ${m}/6 medalhões`,hearts:n=>`${n} de 20`,lvl:(l,c,u)=>`Nível ${l}/3 · ${c} ${u}`,lvl0:'Nível 0/3',next:(n,c,u)=>c?`${n} → ${c} ${u}`:`${n} → próximo nível`,moreHearts:n=>`Mais ${n} corações até o máximo de 20`,songs:n=>`Canções (${n}/12)`,masks:n=>`Máscaras (${n}/8)`,raw:(on,all,p,tot)=>`Flags de mundo ativadas: ${on} de ${all} (${p}%). Total de registros no progress.sav: ${tot}.`},
+ en:{ckgsread:(n,c)=>`Each Skulltula is read straight from the save: ${n} collected (the game's counter says ${c}).`,ckgsid:(n,m)=>`The save has ${n} individually identifiable Skulltulas; ${m} of the 100 already have their location mapped in the app.`,mapprog:p=>`Completion progress ${p}%`,areaprog:p=>`Area completion ${p}%`,dknown:(n,x)=>`This one is already known: #${n}, ${x}. It is already ticked automatically.`,dnone:(a,b,c,d)=>`Between the two saves, Skulltulas went from ${a} to ${b} and Heart Pieces from ${c} to ${d}. For discovery, only one of them may go up, by exactly 1.`,dmany:n=>`There are ${n} new flags between the saves; use saves closer together, right before and right after.`,dfound:(k,a,b,n)=>`${k}: ${a} → ${b}. ${n} new flags in the save. Which one did you get?`,ckhp:(n,m)=>`The save records ${n} Heart Pieces, and that number already counts toward the total. The game doesn't say which ones; tick the ones you remember (${m} ticked).`,ckgs:(n,m)=>`The save records ${n} Gold Skulltulas, and that number already counts toward the total. The game doesn't say which ones; tick the ones you remember in the list (${m} ticked). Numbers 77 to 100 use the original game's locations.`,gsleft:n=>`${n} more Gold Skulltulas`,lvlonly:l=>`level ${l}`,ckauto:(k,t)=>`${k} of ${t} entries in this category are checked against the save; the rest are ticked by hand.`,ckhpsave:n=>`Based on the save's hearts, you should have about ${n} pieces.`,ckdone:(d,t)=>`${d} of ${t} done`,ckhearts:(h,q,sv)=>`By the checklist you would have ${h} hearts${q?` plus ${q}/4 of a piece`:''}${sv!=null?`; the save shows ${sv}.`:'.'}`,cktotal:(n,t)=>`${n} of ${t} entries done`,sub:(a,s,st,m)=>`${a?'Adult Link':'Young Link'} · ${s} songs · ${st}/3 Spiritual Stones · ${m}/6 Medallions`,hearts:n=>`${n} of 20`,lvl:(l,c,u)=>`Level ${l}/3 · ${c} ${u}`,lvl0:'Level 0/3',next:(n,c,u)=>c?`${n} → ${c} ${u}`:`${n} → next level`,moreHearts:n=>`${n} more hearts to reach the maximum of 20`,songs:n=>`Songs (${n}/12)`,masks:n=>`Masks (${n}/8)`,raw:(on,all,p,tot)=>`World flags set: ${on} of ${all} (${p}%). Total entries in progress.sav: ${tot}.`},
+ es:{ckgsread:(n,c)=>`Cada Skulltula se lee directamente del save: ${n} conseguidas (el contador del juego dice ${c}).`,ckgsid:(n,m)=>`El save tiene ${n} Skulltulas identificables una a una; ${m} de las 100 ya tienen su ubicación mapeada en la app.`,mapprog:p=>`Progreso total ${p} %`,areaprog:p=>`Progreso de la zona ${p} %`,dknown:(n,x)=>`Esta ya es conocida: n.º ${n}, ${x}. Ya se marca sola.`,dnone:(a,b,c,d)=>`Entre los dos saves, las Skulltulas pasaron de ${a} a ${b} y las piezas de ${c} a ${d}. Para descubrir, solo una puede aumentar, y exactamente en 1.`,dmany:n=>`Hay ${n} marcas nuevas entre los saves; usa saves más cercanos, justo antes y justo después.`,dfound:(k,a,b,n)=>`${k}: ${a} → ${b}. ${n} marcas nuevas en el save. ¿Cuál conseguiste?`,ckhp:(n,m)=>`El save registra ${n} piezas de corazón, y ese número ya cuenta en el total. El juego no dice cuáles son; marca las que recuerdes (${m} marcadas).`,ckgs:(n,m)=>`El save registra ${n} Skulltulas doradas, y ese número ya cuenta en el total. El juego no dice cuáles son; marca en la lista las que recuerdes (${m} marcadas). Las números 77 a 100 usan las ubicaciones del juego original.`,gsleft:n=>`${n} Skulltulas doradas más`,lvlonly:l=>`nivel ${l}`,ckauto:(k,t)=>`${k} de ${t} entradas de esta categoría se comprueban con el save; el resto se marca a mano.`,ckhpsave:n=>`Según los corazones del save, deberías tener unas ${n} piezas.`,ckdone:(d,t)=>`${d} de ${t} completados`,ckhearts:(h,q,sv)=>`Según la checklist tendrías ${h} corazones${q?` y ${q}/4 de pieza`:''}${sv!=null?`; el save muestra ${sv}.`:'.'}`,cktotal:(n,t)=>`${n} de ${t} entradas completadas`,sub:(a,s,st,m)=>`${a?'Link adulto':'Link niño'} · ${s} canciones · ${st}/3 piedras espirituales · ${m}/6 medallones`,hearts:n=>`${n} de 20`,lvl:(l,c,u)=>`Nivel ${l}/3 · ${c} ${u}`,lvl0:'Nivel 0/3',next:(n,c,u)=>c?`${n} → ${c} ${u}`:`${n} → siguiente nivel`,moreHearts:n=>`${n} corazones más hasta el máximo de 20`,songs:n=>`Canciones (${n}/12)`,masks:n=>`Máscaras (${n}/8)`,raw:(on,all,p,tot)=>`Flags del mundo activadas: ${on} de ${all} (${p} %). Registros totales en progress.sav: ${tot}.`}};
+const LOCALE={pt:'pt-BR',en:'en-US',es:'es-ES'};
+let LANG='pt';
+const L=s=>LANG==='pt'?s:((TR[s]||[])[LANG==='en'?0:1]??s);
+
+/* ---------- Checklist 100% ---------- */
+/* 36 Peças de Coração na ordem do editor: [região, local, idade · tipo] */
+const HPL=[["Death Mountain Crater", "Business Scrub", "Child · Event reward"], ["Death Mountain Crater", "Cliff alcove", "Child / Adult · World pickup"], ["Death Mountain Crater", "Volcanic pillar - Magic Bean platform", "Child / Adult · World pickup"], ["Death Mountain Trail", "Above Dodongo's Cavern", "Child / Adult · World pickup"], ["Desert Colossus", "Stone archway", "Child / Adult · World pickup"], ["Gerudo Fortress", "Horseback archery", "Adult · Event reward"], ["Gerudo Fortress", "Rooftop chest", "Adult · Chest reward"], ["Gerudo Valley", "Behind the waterfall", "Child / Adult · World pickup"], ["Gerudo Valley", "Opposite ledge chest", "Child / Adult · Chest reward"], ["Goron City", "Spinning Goron pot", "Child · Event reward"], ["Graveyard", "Bean-platform ruins", "Child / Adult · World pickup"], ["Graveyard", "Dampe's grave-digging tour", "Child · Event reward"], ["Graveyard", "Dampe's race - under one minute", "Adult · Chest reward"], ["Graveyard", "Southern grave chest", "Child / Adult · Chest reward"], ["Hyrule Field", "Moat grotto - Business Scrub", "Child · Event reward"], ["Hyrule Field", "Time-travel chest near Gerudo Valley", "Child · Chest reward"], ["Kakariko Village", "Cursed Spider House - 50 tokens", "Child / Adult · Event reward"], ["Kakariko Village", "Impa's house - cow pen roof", "Child / Adult · World pickup"], ["Kakariko Village", "Rooftop man", "Child / Adult · Event reward"], ["Kakariko Village", "Windmill upper ledge", "Child / Adult · World pickup"], ["Lake Hylia", "Fishing Pond prize", "Child · Event reward"], ["Lake Hylia", "Observatory diving reward", "Child / Adult · Event reward"], ["Lake Hylia", "Observatory roof", "Adult · World pickup"], ["Lon Lon Ranch", "Storage tower", "Child · World pickup"], ["Lost Woods", "Skull Kid - Saria's Song", "Child · Event reward"], ["Lost Woods", "Skull Kids' memory game", "Child · Event reward"], ["Market", "Bombchu Bowling - Expert Course", "Child · Event reward"], ["Market", "Richard's lost-dog reward", "Child · Event reward"], ["Market", "Treasure Chest Game", "Child · Event reward"], ["Zora Domain", "Waterfall torch-puzzle chest", "Child · Chest reward"], ["Zora Fountain", "Lake bottom", "Adult · World pickup"], ["Zora Fountain", "Northeast icebergs", "Adult · World pickup"], ["Zora River", "Frogs - Song of Storms", "Child · Event reward"], ["Zora River", "Frogs - song minigame", "Child · Event reward"], ["Zora River", "Island ledge", "Child / Adult · World pickup"], ["Zora River", "Waterfall platform", "Child / Adult · World pickup"]];
+const HP=HPL.map(r=>r[1]);
+/* marcação de cada peça (número = bool por hash; 'k…' = código de 64 bits); */
+const HP_FLAGS=[[1804584785], ["k8f5f3d3321aeb7cd"], ["k0a564328faf93c71"], ["k09ecb6a0150fee97"], ["k92feab9a9810c619"], [1061364827], [1755114472], ["kdfd66c63357cdea7"], [1879175548], [488084457], ["k1df0dbf50c1732b7"], [3037888117], [1516654908], [2626274661], [3827176855], [3667787564], [2245529914], ["kf8c7601da7dd887e"], [2791750312], ["kb9d0070b468f26d2"], [4052295534], [2910462414], ["kbaec91d6ed8dd96b"], ["k88358af5b5300aa9"], [1610066480], [374855640], [1640987553], [4076516624], [3046747885], [2707918553], ["k6f736fc80f7b0aca"], ["kac2e26b5ec7da3a2"], [2415839079], [3581468565], ["k9efabd5b0516c341"], ["k3a23b59eaedc0510"]];
+/* 100 Skulltulas na ordem do editor ZeldaOOTRemakeSaveEditor: [região, local, idade/tipo] */
+const GS=[["Bottom of the Well", "Central chamber - northeast locked room", "Dungeon / Interior"], ["Bottom of the Well", "Central chamber - northwest locked room", "Dungeon / Interior"], ["Bottom of the Well", "Northeast Like Like room", "Dungeon / Interior"], ["Death Mountain Crater", "Fire Temple entrance - soft soil", "Child · Bug / magic-bean soil"], ["Death Mountain Crater", "Summit entrance crate", "Child"], ["Death Mountain Trail", "Cracked wall by the Red Tektites", "Child / Adult"], ["Death Mountain Trail", "Dodongo's Cavern entrance - soft soil", "Child · Bug / magic-bean soil"], ["Death Mountain Trail", "Goron City exit - hammer rock", "Adult"], ["Death Mountain Trail", "Summit path - hammer rock", "Adult"], ["Desert Colossus", "Magic Bean route - raised plateau", "Child / Adult"], ["Desert Colossus", "Northern cliff wall", "Child / Adult"], ["Desert Colossus", "Spirit Temple entrance - soft soil", "Child · Bug / magic-bean soil"], ["Dodongo Cavern", "Baby Dodongo hallway - cracked-wall room", "Dungeon / Interior"], ["Dodongo Cavern", "Baby Dodongo hallway - Scarecrow ledge", "Dungeon / Interior"], ["Dodongo Cavern", "Block-pushing room - Armos side chamber", "Dungeon / Interior"], ["Dodongo Cavern", "Bomb-flower staircase - mesh wall", "Dungeon / Interior"], ["Dodongo Cavern", "Northeast cracked-wall room", "Dungeon / Interior"], ["Fire Temple", "Hammer route - rock behind the Like Like", "Dungeon / Interior"], ["Fire Temple", "Rolling-boulder room - northern cracked wall", "Dungeon / Interior"], ["Fire Temple", "Scarecrow route - fifth-floor circular room", "Dungeon / Interior"], ["Fire Temple", "Scarecrow route - fourth-floor mesh shaft", "Dungeon / Interior"], ["Fire Temple", "Song of Time block - Flying Tiles room", "Dungeon / Interior"], ["Forest Temple", "Basement elevator - southern room", "Dungeon / Interior"], ["Forest Temple", "Entrance tree - upper vines", "Dungeon / Interior"], ["Forest Temple", "Main foyer - blue window", "Dungeon / Interior"], ["Forest Temple", "Northeast courtyard - Scarecrow ledge", "Dungeon / Interior"], ["Forest Temple", "Northwest courtyard balcony", "Dungeon / Interior"], ["Ganon Castle", "Ruined gatehouse archway", "Dungeon / Interior"], ["Gerudo Fortress", "Horseback archery - behind the high target", "Adult"], ["Gerudo Fortress", "Northeast fortress doorway - high wall", "Adult"], ["Gerudo Valley", "Cow ledge - soft soil", "Child · Bug / magic-bean soil"], ["Gerudo Valley", "Ruins behind the carpenter's tent", "Adult"], ["Gerudo Valley", "Southern stone archway", "Adult"], ["Gerudo Valley", "Under the entrance plank bridge", "Child"], ["Goron City", "Central platform - underside", "Adult"], ["Goron City", "Northwest boulder room crate", "Child"], ["Graveyard", "Soft soil by the dead tree", "Child · Bug / magic-bean soil"], ["Graveyard", "Wall behind Dampe's cabin", "Child / Adult"], ["Haunted Wasteland", "Desert shelter - underground chamber", "Child / Adult"], ["Hyrule Castle", "Song of Storms grotto - cracked wall", "Dungeon / Interior"], ["Hyrule Castle", "Western garden tree", "Dungeon / Interior"], ["Hyrule Field", "Kokiri Forest entrance tree", "Child / Adult"], ["Hyrule Field", "Southeast wetland grotto - time-travel puzzle", "Adult"], ["Hyrule Field", "Southern woodland grotto", "Child / Adult"], ["Ice Cavern", "Block-sliding room - entrance wall", "Dungeon / Interior"], ["Ice Cavern", "Compass room - behind the ice pillar", "Dungeon / Interior"], ["Ice Cavern", "Spinning-scythe room - southern wall", "Dungeon / Interior"], ["Inside Jabu-Jabu's Belly", "Blue-pit ledge - northern wall", "Dungeon / Interior"], ["Inside Jabu-Jabu's Belly", "Blue-pit northwest corridor - ceiling", "Dungeon / Interior"], ["Inside Jabu-Jabu's Belly", "Final room - pillar vines", "Dungeon / Interior"], ["Inside Jabu-Jabu's Belly", "Water-switch room - vine wall", "Dungeon / Interior"], ["Inside the Deku Tree", "Basement northern grate", "Dungeon / Interior"], ["Inside the Deku Tree", "Basement vine wall", "Dungeon / Interior"], ["Inside the Deku Tree", "Compass room - upper ledge", "Dungeon / Interior"], ["Inside the Deku Tree", "Gohma Larva room - webbed side passage", "Dungeon / Interior"], ["Kakariko Village", "Behind the boy's house", "Child"], ["Kakariko Village", "Construction site - red brick wall", "Child"], ["Kakariko Village", "Cursed Spider House wall", "Child"], ["Kakariko Village", "Entrance tree", "Child"], ["Kakariko Village", "Impa's house - rear stable", "Adult"], ["Kakariko Village", "Wooden watchtower ladder", "Child"], ["Kokiri Forest", "Know-It-All Brothers house", "Child"], ["Kokiri Forest", "Soft soil behind the shop", "Child · Bug / magic-bean soil"], ["Kokiri Forest", "Twins' House - upper wall", "Adult"], ["Lake Hylia", "Island giant tree - top vines", "Adult"], ["Lake Hylia", "Observatory - soft soil", "Child · Bug / magic-bean soil"], ["Lake Hylia", "Observatory pool crate", "Adult"], ["Lake Hylia", "Observatory wall by the rope bridge", "Child"], ["Lake Hylia", "Southwest shore tunnel", "Child / Adult"], ["Lon Lon Ranch", "Main house window", "Child"], ["Lon Lon Ranch", "Northeast yard tree", "Child / Adult"], ["Lon Lon Ranch", "Southwest tower - upper vines", "Child / Adult"], ["Lost Woods", "Bean-platform ledge above the Scrub meadow", "Child / Adult"], ["Lost Woods", "Bridge overlook - soft soil", "Child · Bug / magic-bean soil"], ["Lost Woods", "Business Scrub meadow - soft soil", "Child · Bug / magic-bean soil"], ["Market", "Gatehouse guardroom crate", "Child"], ["Sacred Forest Meadow", "Eastern wall near the fairy-grotto shortcut", "Adult"], ["Shadow Temple", "Falling-spike room", "Dungeon / Interior"], ["Shadow Temple", "Invisible maze - spinning skull room", "Dungeon / Interior"], ["Shadow Temple", "Invisible scythe - far side room", "Dungeon / Interior"], ["Shadow Temple", "Skeletal ship dock - Scarecrow ledge", "Dungeon / Interior"], ["Shadow Temple", "Wind corridor - pit below the gap", "Dungeon / Interior"], ["Spirit Temple", "Adult route - boulder half-pipe alcove", "Dungeon / Interior"], ["Spirit Temple", "Adult route - statue room Scarecrow ledge", "Dungeon / Interior"], ["Spirit Temple", "Child route - corridor to the colossus arms", "Dungeon / Interior"], ["Spirit Temple", "Child route - giant statue lower corner", "Dungeon / Interior"], ["Spirit Temple", "Child route - Keese mesh wall", "Dungeon / Interior"], ["Water Temple", "Boss Key route - boulder waterfall", "Dungeon / Interior"], ["Water Temple", "Central pillar - basement hatch", "Dungeon / Interior"], ["Water Temple", "Central pillar - upper ceiling", "Dungeon / Interior"], ["Water Temple", "Ruto's room - cracked-wall chamber", "Dungeon / Interior"], ["Water Temple", "Whirlpool river - rocky outcropping", "Dungeon / Interior"], ["Zora Domain", "Frozen waterfall - upper wall", "Adult"], ["Zora Fountain", "Fountain wall by the water archway", "Child"], ["Zora Fountain", "Silver Gauntlets cave - upper wall", "Child / Adult"], ["Zora Fountain", "Tree near the Great Fairy Fountain", "Child"], ["Zora River", "Bean Seller - soft soil", "Child · Bug / magic-bean soil"], ["Zora River", "River island - southern high ledge", "Adult"], ["Zora River", "Waterfall base - behind the vines", "Child"], ["Zora River", "Western wall near Zora's Domain entrance", "Adult"]];
+/* código de 64 bits (par k e k+2) gravado no save quando cada uma é pega, na mesma ordem */
+const GS_KEYS=["a8d6182a5c956e14", "6789388e9fb9c92c", "35fb354fac262d34", "58c75badf059ca54", "fcd7f04dcf755e8c", "04e03ac27985e328", "f1d32c06612da230", "f5359b24fc86ac20", "0b8e43abfa0b5f84", "9ae3d0ac392e6cd8", "d0f7e5ffa76ba288", "0341f2c03598c861", "10434342a3917ebd", "0d53e429a1ef383d", "bdfe13c37f356829", "758ce7b4868447f9", "3f5b150f16d84601", "cc175a90e0014905", "b0f77b17cfb37458", "7f498ada1c2e9c78", "4d1b7e35ca0c6484", "5e3ae6a7cf3ac290", "2aa39f00aaa2d331", "99ca89963485df11", "f46b1710ed0620d1", "1bf5f0176ef03bd8", "984021bc20419ebc", "4e13cc311cd04df4", "b4ece769e6f3a204", "81ed4ed76699e3d8", "738f5746cc517700", "bc85efca2b222cd9", "a017ce09904c2dcc", "d3d86d3d6988ed8c", "fbbc2d490276c68c", "07e6e21142cc54d9", "e91f6be796358ffc", "032f42f523be6425", "ceed596f17934971", "7f28485fa5d3688d", "22c0f7dff5ebb86d", "1e38e8d23596eecd", "7d8ec14bdd1f6341", "a6a4e87da18fa678", "cdb49f5d0a67fcf4", "165fc0bc0aca1f6c", "63701a2cf70b201c", "c03f282ff60942b4", "9c95fd41b89c0588", "ddd260afb6f29898", "9fc92497f014dbd5", "fad8931a0011e1d4", "df73f3739cef4669", "bce05898ce61f1c0", "f2e27d6a27026acd", "a1632e322c612b95", "c3c68d0ac4b85831", "d4883a16973b1d04", "6a8d9b2373d08fc9", "2df265292516bdf0", "d1cef51cf294fb84", "ecdc46b409ed7d38", "858f5000ad57b2cc", "62c340f0b876c195", "0af4d6f063d3ae9d", "61576befd16c4998", "6689bdebc95368e9", "c1858a4fcd84a28c", "781e0de8eed42371", "dc8113831c56b194", "04be4a8ff29f2099", "25e6072d4df023b1", "3c2b585ac5c0443c", "8186bcb07d6c2cf9", "f6fa6ef0ca152948", "7c1a05315f83c34d", "c8db3346f78ea319", "d23a7a2c9eced9cc", "8e87908cb035e950", "eafe60e592e9a3f9", "d7ffbe169189e50d", "7a74bc651f9fe024", "70b0fca66ca48088", "4696b2730de0516c", "8c8bb95471d20d00", "b3d9f353599eea51", "9222e742b73d3d2c", "02974596f92cf375", "e03a2965df9f7b30", "a0973706f6415ecd", "3d0de5adaeb73cc9", "d731ea6a04d0fd01", "853b892663c0215d", "63446d12663daa81", "845ba51dc18c855c", "f0dac245e2fc448c", "abad0e9f0d471154", "97824c2ffeaa877c", "78ae4fd90b3cfaa8", "8325fea55edfbe95"];
+/* chefe → masmorra → recompensa que o save guarda depois da vitória */
+/* 'garrafa presente' de cada espaço (A a E), confirmado no editor */
+const BOTTLE_SLOTS=[0xf39ce410,0x000ff6ea,0xf63b1194,0xb7f052ce,0xe27b136d];
+const BOSS_ID={'Gohma':'Gohma','King Dodongo':'Dodongo','Barinade':'Barinade','Phantom Ganon':'PhantomGanon','Volvagia':'Volvagia','Morpha':'Morpha','Bongo Bongo':'BongoBongo','Twinrova':'Twinrova'};
+const killed=(n,min=1)=>S=>S.kill(n)>=min;
+const bossOr=(b,k)=>S=>S.kill('DungeonBoss_'+BOSS_ID[b])>=1||S.g(k);
+const MINI_A={'Lizalfos':killed('Lizalfos'),'Stalfos':killed('Stalfos'),'Poe Sisters':S=>['Amy','Beth','Joelle'].every(n=>S.kill('Poe_'+n)>=1),'Dead Hand':killed('DeadHand'),'White Wolfos':killed('Wolfos_White')};
+const BOSSES=[["Gohma","Grande Árvore Deku","Item_Stone_Forest"],["King Dodongo","Caverna dos Dodongos","Item_Stone_Fire"],["Barinade","Barriga de Lord Jabu-Jabu","Item_Stone_Water"],["Phantom Ganon","Templo da Floresta","Item_Medal_Forest"],["Volvagia","Templo do Fogo","Item_Medal_Fire"],["Morpha","Templo da Água","Item_Medal_Water"],["Bongo Bongo","Templo das Sombras","Item_Medal_Shadow"],["Twinrova","Templo do Espírito","Item_Medal_Spirit"]];
+/* Cada entrada: n = nome (traduzido por L), w = onde, raw = nome próprio sem tradução, a = função que lê o save (true = feito, undefined = só manual) */
+const E=(n,w,a,raw)=>({n,w,a,raw});
+const ownK=k=>S=>S.g(k);
+const lvlAt=(b,l)=>S=>S.lvl(b)>=l;
+const done=k=>S=>S.done(k);
+const CATS=[
+ {k:'hp',n:'Peças de Coração',items:HPL.map(([r,d,a])=>E(d,r+' · '+a,undefined,1))},
+ {k:'hc',n:'Recipientes de Coração',items:BOSSES.map(([b,d,k])=>E(b,d,bossOr(b,k),1))},
+ {k:'gs',n:'Skulltulas Douradas',items:GS.map(([r,d,a])=>E(d,r+' · '+a,undefined,1))},
+ {k:'songs',n:'Canções',items:[...SONGS,QUESTX[3]].map(it=>E(it.name,'',ownK(it.key)))},
+ {k:'equip',n:'Equipamento',items:[...SWORDS.filter(x=>x.key!=='Weapon_Sword_Giant'),...SHIELDS].map(it=>E(it.name,'',ownK(it.key))).concat([
+   E('Túnica Kokiri','',()=>true),E('Túnica Goron','',ownK('Armor_Adult_Goron')),E('Túnica Zora','',ownK('Armor_Adult_Zora')),
+   E('Botas Kokiri','',()=>true),E('Botas de Ferro','Caverna de Gelo',ownK('Armor_Adult_HeavyBoot')),E('Botas Voadoras','Templo das Sombras',ownK('Armor_Adult_HoverBoot'))])},
+ {k:'items',n:'Itens',items:[...INVENTORY.filter(x=>x.key!=='Item_Bottle'),].map(it=>E(it.name,'',ownK(it.key))).concat([
+   E('Lente da Verdade','Fundo do Poço'),
+   ...GEAR.filter(x=>/Gauntlet|Scale/.test(x.key)).map(it=>E(it.name,'',ownK(it.key))),
+   E('Pedra da Agonia','',ownK('Item_AgonyStone')),E('Cartão de Sócio Gerudo','',ownK('Item_Token_Gerudo'))])},
+ {k:'masks',n:'Máscaras',items:['Keaton','Skull','Spooky','Bunny','Truth'].map(m=>{const it=MASKS.find(x=>x.key==='Armor_Child_Mask_'+m);return E(it.name,'Loja da Máscara Feliz',ownK(it.key))})},
+ {k:'bottles',n:'Garrafas',items:[E('Garrafa 1','Cucos de Anju (Vila Kakariko)',S=>S.nb>=1),E('Garrafa 2','Super Cucos de Talon (Rancho Lon Lon)',S=>S.nb>=2),E('Garrafa 3','Carta de Ruto (Domínio Zora)',S=>S.nb>=3),E('Garrafa 4','Caçador de Poes (Mercado de Hyrule)',S=>S.nb>=4),E('Garrafa 5','Local não informado',S=>S.nb>=5)]},
+ {k:'fairies',n:'Grandes Fadas',items:[E('Grande Fada da Montanha da Morte','Medidor de magia',S=>S.mmax>0||S.g('Item_FairyBless_MP')),E('Grande Fada do Castelo de Hyrule','Fogo de Din',ownK('Item_DinFire')),E('Grande Fada da Fonte de Zora','Vento de Farore',ownK('Item_FaroreWind')),E('Grande Fada do Colosso do Deserto','Amor de Nayru',ownK('Item_NayruLove')),E('Grande Fada da Cratera da Morte','Magia dupla',S=>S.mmax>=480||S.g('Item_FairyBless_MPDouble')),E('Grande Fada do Castelo de Ganon','Defesa dupla',ownK('Item_FairyBless_DefenseDouble'))]},
+ {k:'upg',n:'Melhorias de capacidade',items:UPG.flatMap(([b,n])=>[2,3].map(l=>E(n,'nivel'+l,lvlAt(b,l)))).concat([E('Magia dupla','Grande Fada da Cratera da Morte',S=>S.mmax>=480||S.g('Item_FairyBless_MPDouble')),E('Defesa dupla','Grande Fada do Castelo de Ganon',ownK('Item_FairyBless_DefenseDouble'))])},
+ {k:'stones',n:'Pedras e medalhões',items:[...STONES,...MEDALS].map(it=>E(it.name,'',ownK(it.key)))},
+ {k:'dungeons',n:'Masmorras',items:BOSSES.map(([b,d,k])=>E(d,'',bossOr(b,k))).concat([E('Fundo do Poço','',killed('DeadHand')),E('Caverna de Gelo','',killed('Wolfos_White')),E('Campo de Treinamento Gerudo',''),E('Castelo de Ganon','',killed('DungeonBoss_Ganon'))])},
+ {k:'bosses',n:'Chefes',items:BOSSES.map(([b,d,k])=>E(b,d,bossOr(b,k),1)).concat([E('Ganondorf','Torre de Ganon',killed('DungeonBoss_Ganondorf'),1),E('Ganon','Castelo de Ganon',killed('DungeonBoss_Ganon'),1)])},
+ {k:'mini',n:'Mini-chefes',items:[['Lizalfos','Caverna dos Dodongos'],['Big Octo','Barriga de Lord Jabu-Jabu'],['Stalfos','Templo da Floresta'],['Poe Sisters','Templo da Floresta'],['Flare Dancer','Templo do Fogo'],['Dark Link','Templo da Água'],['Dead Hand','Fundo do Poço'],['White Wolfos','Caverna de Gelo'],['Iron Knuckle','Templo do Espírito'],['Nabooru-Knuckle','Templo do Espírito']].map(([b,d])=>E(b,d,MINI_A[b],1))},
+ {k:'side',n:'Missões paralelas',items:[E('Loja da Máscara Feliz','',done('Step_SubEvent_MaskSalesman')),E('Troca rumo à Espada Biggoron','',ownK('Weapon_Sword_Biggoron')),E('Casa da Skulltula','Vila Kakariko',S=>S.gsn>=100),E('Caça aos Grandes Poes','Campo de Hyrule',killed('Poe_Big',10)),E('Recolher os cucos de Anju','Vila Kakariko',done('Step_Minigame_CatchCucco')),E('Corrida com o Homem que Corre','',done('Step_SubEvent_RunningRace'))]}
+];
+CATS.forEach(c=>c.items.forEach((it,i)=>{it.id=c.k+(i+1);it.num=i+1}));
+const CK_TOTAL=CATS.reduce((a,c)=>a+c.items.length,0);
+const CK_KEY='hyrule-journal-checklist-v1';
+let ckState={};try{ckState=JSON.parse(localStorage.getItem(CK_KEY)||'{}')||{};if(localStorage.getItem('hyrule-journal-gsv')!=='3'){for(const k in ckState)if(k.startsWith('gs')||k.startsWith('hp'))delete ckState[k];localStorage.setItem(CK_KEY,JSON.stringify(ckState));localStorage.setItem('hyrule-journal-gsv','3')}}catch(e){ckState={}}
+const ckSave=()=>{try{localStorage.setItem(CK_KEY,JSON.stringify(ckState))}catch(e){}};
+let ckGsPairs=0,ckAllDone=0,ckHpSave=null,ckHcSave=null,ckGsSave=null,ckTab='hp',ckQuery='',ckHide=false,ckAuto={},ckAutoKnown={},ckSaveHearts=null,ckHpFromSave=null;
+/* marcações de Skulltulas/Peças identificadas por antes e depois: id → hashes que viram 1 ao pegar */
+const FLAG_KEY='hyrule-journal-flags-v1';
+/* Peças com nome conhecido (nomes confirmados no editor Hookshot) */
+const FLAGS_BUILTIN={...Object.fromEntries(GS_KEYS.map((k,i)=>['gs'+(i+1),['k'+k]])),...Object.fromEntries(HP_FLAGS.map((f,i)=>['hp'+(i+1),f]))};
+let flagsUser={};try{flagsUser=JSON.parse(localStorage.getItem(FLAG_KEY)||'{}')||{};for(const k in flagsUser)if(k.startsWith('gs')||k.startsWith('hp'))delete flagsUser[k]}catch(e){flagsUser={}}
+const allFlags=()=>({...FLAGS_BUILTIN,...flagsUser});
+const ckDone=id=>id in ckState?ckState[id]:!!ckAuto[id];
+const ckName=it=>it.raw?it.n:L(it.n);
+const ckWhere=it=>it.w.startsWith('nivel')?TX[LANG].lvlonly(it.w.slice(5)):(it.raw?it.w:L(it.w));
+function ckApplySave(S){ckAuto={};ckAutoKnown={};for(const c of CATS)for(const it of c.items)if(it.a){ckAutoKnown[it.id]=true;if(it.a(S))ckAuto[it.id]=true}
+ const F=allFlags();for(const id in F){const hs=F[id];const on=hs.filter(h=>typeof h==='string'?S.k64(h.slice(1)):S.bh(h)).length;ckAutoKnown[id]=true;if(on*2>hs.length)ckAuto[id]=true}}
+function renderChecklist(){
+ const cntL=c=>c.items.filter(it=>ckDone(it.id)).length;
+ const SV={gs:ckGsSave,hp:ckHpSave,hc:ckHcSave};
+ const cnt=c=>SV[c.k]!=null?Math.max(cntL(c),SV[c.k]):cntL(c);
+ const all=CATS.reduce((a,c)=>a+cnt(c),0);ckAllDone=all;
+ $('cktotal').innerHTML=`<span class="big">${pct(all/CK_TOTAL)}%</span><span>${esc(TX[LANG].cktotal(fmt(all),fmt(CK_TOTAL)))}</span>`;
+ $('cktabs').innerHTML=CATS.map(c=>{const d=cnt(c),t=c.items.length;return `<button type="button" class="cktile${c.k===ckTab?' on':''}${d===t?' full':''}" aria-pressed="${c.k===ckTab}" data-k="${c.k}"><span>${esc(L(c.n))}</span><b>${d}/${t}</b><i style="--p:${d/t*100}%"></i></button>`}).join('');
+ const cat=CATS.find(c=>c.k===ckTab),q=ckQuery.trim().toLowerCase();
+ const list=cat.items.filter(it=>(!q||(ckName(it)+' '+ckWhere(it)).toLowerCase().includes(q))&&!(ckHide&&ckDone(it.id)));
+ const d=cnt(cat);
+ $('ckbar').innerHTML=`<div class="cat"><span><b>${esc(L(cat.n))}</b> · ${esc(TX[LANG].ckdone(d,cat.items.length))}</span><span class="pc">${pct(d/cat.items.length)}%</span></div><div class="bar"><i style="width:${d/cat.items.length*100}%"></i></div>`;
+ $('cklist').innerHTML=list.map(it=>{const man=it.id in ckState,auto=ckAuto[it.id],known=ckAutoKnown[it.id];
+  const tag=!man&&auto?`<span class="tag t-done">${esc(L('pelo save'))}</span>`:man&&known&&ckState[it.id]!==!!auto?`<span class="tag t-prog">${esc(L('manual'))}</span>`:'';
+  return `<li class="${ckDone(it.id)?'done':''}${it.n==='Local ainda não listado'?' unk':''}"><label><input type="checkbox" data-id="${it.id}" ${ckDone(it.id)?'checked':''}><span class="n">${it.num}</span><span class="t">${esc(ckName(it))}${it.w?`<small>${esc(ckWhere(it))}${it.orig?' · '+esc(L('local do jogo original')):''}</small>`:''}</span>${tag}</label></li>`}).join('')||`<li class="mute" style="padding:10px 0">${esc(L('Nada encontrado.'))}</li>`;
+ const hcDone=CATS[1].items.filter(it=>ckDone(it.id)).length,hpDone=cnt(CATS[0]);
+ let hint='';
+ if(ckTab==='hp'&&ckHpSave!=null)hint=TX[LANG].ckhp(ckHpSave,cntL(cat));
+ else if(ckTab==='hp'||ckTab==='hc')hint=TX[LANG].ckhearts(3+hcDone+Math.floor(hpDone/4),hpDone%4,ckSaveHearts)+(ckHpFromSave!=null?' '+TX[LANG].ckhpsave(ckHpFromSave):'');
+ if(ckTab==='gs')hint=ckGsSave!=null?TX[LANG].ckgsread(ckGsPairs,ckGsSave):L('O save não indica quais Skulltulas foram pegas; marque à mão. As de número 77 a 100 usam os locais do Ocarina of Time original e podem ter mudado no remake.');
+ if(!['hp','hc','gs'].includes(ckTab)){const k=cat.items.filter(it=>ckAutoKnown[it.id]).length;hint=TX[LANG].ckauto(k,cat.items.length)}
+ $('ckhint').textContent=hint;
+ renderMap();
+}
+
+/* ---------- Mapa de Hyrule: regiões com contadores, zoom/arrastar e detalhe da área ---------- */
+const REGIONS=[
+ {id:'kokiri',n:'Floresta Kokiri',x:875,y:560,gs:['Kokiri Forest','Inside the Deku Tree'],hp:[],hc:[0]},
+ {id:'lostwoods',n:'Bosque Perdido',x:735,y:600,gs:['Lost Woods','Sacred Forest Meadow','Forest Temple'],hp:['Lost Woods'],hc:[3]},
+ {id:'field',n:'Campo de Hyrule',x:520,y:395,gs:['Hyrule Field'],hp:['Hyrule Field'],hc:[]},
+ {id:'lonlon',n:'Rancho Lon Lon',x:470,y:500,gs:['Lon Lon Ranch'],hp:['Lon Lon Ranch'],hc:[]},
+ {id:'market',n:'Mercado e Castelo',x:500,y:200,gs:['Market','Hyrule Castle','Ganon Castle'],hp:['Market'],hc:[]},
+ {id:'kakariko',n:'Vila Kakariko',x:705,y:250,gs:['Kakariko Village','Graveyard','Bottom of the Well','Shadow Temple'],hp:['Kakariko Village','Graveyard'],hc:[6]},
+ {id:'deathmtn',n:'Montanha da Morte',x:690,y:95,gs:['Death Mountain Trail','Death Mountain Crater','Dodongo Cavern','Fire Temple'],hp:['Death Mountain Trail','Death Mountain Crater'],hc:[1,4]},
+ {id:'goron',n:'Cidade Goron',x:870,y:70,gs:['Goron City'],hp:['Goron City'],hc:[]},
+ {id:'zorariver',n:'Rio Zora',x:835,y:330,gs:['Zora River'],hp:['Zora River'],hc:[]},
+ {id:'zoradomain',n:'Domínio Zora',x:900,y:215,gs:['Zora Domain','Zora Fountain',"Inside Jabu-Jabu's Belly",'Ice Cavern'],hp:['Zora Domain','Zora Fountain'],hc:[2]},
+ {id:'lake',n:'Lago Hylia',x:330,y:600,gs:['Lake Hylia','Water Temple'],hp:['Lake Hylia'],hc:[5]},
+ {id:'gerudo',n:'Vale Gerudo',x:235,y:430,gs:['Gerudo Valley','Gerudo Fortress'],hp:['Gerudo Valley','Gerudo Fortress'],hc:[]},
+ {id:'desert',n:'Deserto',x:95,y:300,gs:['Haunted Wasteland','Desert Colossus','Spirit Temple'],hp:['Desert Colossus'],hc:[7]}];
+let mapSel=null,mapVB={x:0,y:0,w:1000,h:700};
+const mapRatio=()=>{const b=$('hmap')?.parentElement;return b&&b.clientWidth?b.clientHeight/b.clientWidth:0.7};
+function regionItems(r){
+ const gs=CATS[2].items.filter((it,i)=>r.gs.includes(GS[i][0]));
+ const hp=CATS[0].items.filter((it,i)=>r.hp.includes(HPL[i][0]));
+ const hc=r.hc.map(i=>CATS[1].items[i]);
+ return {gs,hp,hc,all:[...hc,...hp,...gs]};
+}
+const MAPICON={
+ gs:`<circle cx="0" cy="-1" r="5.5" fill="#e2bd5a"/><rect x="-3.5" y="3" width="7" height="4" fill="#e2bd5a"/><circle cx="-2.2" cy="-1" r="1.5" fill="#1b1405"/><circle cx="2.2" cy="-1" r="1.5" fill="#1b1405"/>`,
+ hp:`<path d="M0 7L-6 1a3.6 3.6 0 0 1 6-4.4V7z" fill="#e0473b"/><path d="M0 7L6 1a3.6 3.6 0 0 0-6-4.4" fill="none" stroke="#e0473b" stroke-width="1.2" stroke-dasharray="2 1.5"/>`,
+ hc:`<path d="M0 7L-6 1a3.6 3.6 0 0 1 6-4.4 3.6 3.6 0 0 1 6 4.4z" fill="#e0473b" stroke="#fff6" stroke-width=".8"/>`};
+function mapScenery(){
+ /* desenho próprio: relevo, florestas, rios e lago sobre pergaminho */
+ let s=`<defs><radialGradient id="pg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#e9d9a6"/><stop offset=".75" stop-color="#d4bd7c"/><stop offset="1" stop-color="#a98b4a"/></radialGradient>
+ <linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb4c4"/><stop offset="1" stop-color="#4f8aa0"/></linearGradient>
+ <linearGradient id="ds" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8b56a"/><stop offset="1" stop-color="#e2c98a" stop-opacity="0"/></linearGradient></defs>
+ <rect x="-200" y="-200" width="1400" height="1100" fill="url(#pg)"/>
+ <path d="M-200 120 C 60 140 140 260 160 380 S 120 620 -200 640Z" fill="url(#ds)" opacity=".9"/>
+ <path d="M300 300 C 380 250 640 250 720 320 S 700 520 560 560 S 300 500 300 300Z" fill="#c9b36a" opacity=".55"/>`;
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ /* montanhas ao norte */
+ for(let i=0;i<14;i++){const x=560+i*34+rnd()*20,y=40+rnd()*70,w=60+rnd()*40,h=60+rnd()*50;
+  s+=`<path d="M${x-w/2} ${y+h/2} L${x} ${y-h/2} L${x+w/2} ${y+h/2}Z" fill="#9c7b47" stroke="#4a3a1f" stroke-width="1.5"/><path d="M${x} ${y-h/2} L${x+w/2} ${y+h/2} L${x+w/8} ${y+h/2}Z" fill="#6f5530" opacity=".6"/>`}
+ s+=`<circle cx="700" cy="30" r="16" fill="#e0473b" opacity=".35"/>`;
+ /* florestas a leste e sudeste */
+ for(let i=0;i<70;i++){const cx=650+rnd()*330,cy=470+rnd()*200,r=10+rnd()*10;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#5d7a3a" stroke="#2f3f1d" stroke-width="1.2"/><circle cx="${cx-r/3}" cy="${cy-r/3}" r="${r/2.4}" fill="#7d9a52"/>`}
+ /* rio Zora e lago */
+ s+=`<path d="M960 170 C 900 260 860 300 800 340 S 640 420 560 470 S 470 560 470 610" fill="none" stroke="#5f97ab" stroke-width="9" stroke-linecap="round"/>
+ <path d="M960 170 C 900 260 860 300 800 340 S 640 420 560 470 S 470 560 470 610" fill="none" stroke="#a8d3df" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+ <path d="M360 600 C 380 560 520 560 560 600 S 560 690 470 700 S 330 660 360 600Z" fill="url(#lk)" stroke="#2f5f70" stroke-width="2"/>
+ <circle cx="960" cy="150" r="34" fill="url(#lk)" stroke="#2f5f70" stroke-width="2"/>`;
+ /* vale gerudo: cânion */
+ s+=`<path d="M300 430 C 260 400 200 420 150 380" fill="none" stroke="#7a5a2c" stroke-width="14" stroke-linecap="round" opacity=".6"/>`;
+ /* castelo, vila e rancho (silhuetas simples) */
+ const house=(x,y,c)=>`<rect x="${x-9}" y="${y-6}" width="18" height="12" fill="${c}" stroke="#4a3a1f"/><path d="M${x-12} ${y-6} L${x} ${y-16} L${x+12} ${y-6}Z" fill="#a8452f" stroke="#4a3a1f"/>`;
+ s+=`<g>${[[488,160],[512,150],[500,138]].map(([x,y])=>`<rect x="${x-7}" y="${y-22}" width="14" height="34" fill="#cbbd96" stroke="#4a3a1f"/><path d="M${x-9} ${y-22} L${x} ${y-36} L${x+9} ${y-22}Z" fill="#3d5f8a" stroke="#4a3a1f"/>`).join('')}</g>`;
+ s+=[[690,215],[716,222],[700,240],[728,205]].map(([x,y])=>house(x,y,'#e2d2a6')).join('')+[[462,468],[484,474]].map(([x,y])=>house(x,y,'#d8c08a')).join('');
+ s+=`<path d="M60 250 L80 200 L100 250Z" fill="#c29a55" stroke="#4a3a1f"/><path d="M40 270 L70 225 L95 270Z" fill="#b48a49" stroke="#4a3a1f"/>`;
+ return s;
+}
+function renderMap(){
+ const svg=$('hmap');if(!svg)return;
+ mapVB.h=mapVB.w*mapRatio();mapClamp();
+ svg.setAttribute('viewBox',`${mapVB.x} ${mapVB.y} ${mapVB.w} ${mapVB.h}`);
+ if(!svg.dataset.drawn){svg.innerHTML=`<g id="hscene">${mapScenery()}</g><g id="hlabels"></g>`;svg.dataset.drawn='1'}
+ $('hlabels').innerHTML=REGIONS.map(r=>{const R=regionItems(r);const nm=L(r.n);const w=Math.max(120,nm.length*9.2+36);
+  const cnt=[['gs',R.gs],['hp',R.hp],['hc',R.hc]].filter(([,a])=>a.length);
+  const cw=58,tw=cnt.length*cw;const done=R.all.filter(it=>ckDone(it.id)).length,full=done===R.all.length&&R.all.length>0;
+  return `<g class="reg${mapSel===r.id?' sel':''}${full?' full':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(nm)}" transform="translate(${r.x} ${r.y})">
+  <path d="M${-w/2-10} -14 L${-w/2} -2 L${-w/2-10} 10 L${w/2+10} 10 L${w/2} -2 L${w/2+10} -14Z" fill="#7a5a2c"/>
+  <rect x="${-w/2}" y="-18" width="${w}" height="30" rx="3" class="bn"/>
+  <text y="2" text-anchor="middle" class="bt">${esc(nm)}</text>
+  <g transform="translate(${-tw/2} 18)"><rect width="${tw}" height="26" rx="4" fill="#1b1a12" opacity=".88"/>
+  ${cnt.map(([k,a],i)=>{const d=a.filter(it=>ckDone(it.id)).length;return `<g transform="translate(${i*cw+12} 13)">${MAPICON[k]}<text x="10" y="5" class="ct${d===a.length?' ok':''}">${d}/${a.length}</text></g>`}).join('')}</g></g>`}).join('');
+ $('mapprog').textContent=TX[LANG].mapprog(pct(ckAllDone/CK_TOTAL));
+ renderRegion();
+}
+function renderRegion(){
+ const box=$('mapdetail');const r=REGIONS.find(x=>x.id===mapSel);
+ if(!r){box.innerHTML=`<p class="note">${esc(L('Toque numa região do mapa para ver o que tem nela.'))}</p>`;return}
+ const R=regionItems(r),done=R.all.filter(it=>ckDone(it.id)).length;
+ const grp=(t,list)=>list.length?`<h3>${esc(L(t))}</h3><ul class="cklist one">${list.map(it=>`<li class="${ckDone(it.id)?'done':''}"><label><input type="checkbox" data-id="${it.id}" ${ckDone(it.id)?'checked':''}><span class="n">${it.num}</span><span class="t">${esc(ckName(it))}${it.w?`<small>${esc(ckWhere(it))}</small>`:''}</span>${ckAuto[it.id]&&!(it.id in ckState)?`<span class="tag t-done">${esc(L('pelo save'))}</span>`:''}</label></li>`).join('')}</ul>`:'';
+ box.innerHTML=`<div class="cat"><h2 style="margin:0">${esc(L(r.n))}</h2><span class="pc">${esc(TX[LANG].areaprog(pct(done/R.all.length)))}</span></div><div class="bar"><i style="width:${done/R.all.length*100}%"></i></div>
+ ${grp('Recipientes de Coração',R.hc)}${grp('Peças de Coração',R.hp)}${grp('Skulltulas Douradas',R.gs)}`;
+}
+function mapZoom(f,cx,cy){const n=Math.min(1000,Math.max(220,mapVB.w*f));const k=n/mapVB.w;cx??=mapVB.x+mapVB.w/2;cy??=mapVB.y+mapVB.h/2;
+ mapVB={x:cx-(cx-mapVB.x)*k,y:cy-(cy-mapVB.y)*k,w:n,h:n*mapRatio()};mapClamp();renderMap()}
+function mapClamp(){mapVB.x=Math.min(Math.max(-60,1000-mapVB.w+60),Math.max(-60,mapVB.x));mapVB.y=Math.min(Math.max(-40,700-mapVB.h+40),Math.max(-40,mapVB.y))}
+function mapFocus(r){const w=420,h=w*mapRatio();mapVB={x:r.x-w/2,y:r.y-h/2,w,h};mapClamp()}
+
+/* Chaves cujo nome interno ainda não foi descoberto: identificadas pelo hash, conferindo com os valores de um editor de save */
+const RAW={gsCount:0x4735978,hpCount:0xe34c167,magicMax:0x12d63a97,bombMax:0xe753508b,objective:0x874c7ed4,bombs:0xdb1bcd4f,seeds:0x5fadf7fc,nuts:0xf30d9f54,sticks:0xb9494411,maxSticks:0x457616b0,maxNuts:0x735b00f7,maxSeeds:0xae8cc742,maxRupee:0xe0010a50,bottleA:0x7d48df76,
+ lvl:{Item_Wallet:0x3e42affa,Item_BombBag:0xa835e3b0,Item_BulletBag:0xd732dd7f,Item_StickBag:0x2808ee1c,Item_NutBag:0xda3a7a7}};
+const BOTTLE_NAMES=Object.fromEntries([['Empty','Vazia'],['None','Sem garrafa'],['Poe','Poe'],['BigPoe','Grande Poe'],['Fairy','Fada'],['Bug','Insetos'],['Bugs','Insetos'],['Fish','Peixe'],['RedPotion','Poção vermelha'],['GreenPotion','Poção verde'],['BluePotion','Poção azul'],['Milk','Leite Lon Lon'],['HalfMilk','Meio leite'],['BlueFire','Fogo azul'],['Letter','Carta de Ruto'],['RutoLetter','Carta de Ruto']].map(([k,n])=>[mm3(k),n]));
+const OBJ={'SageOfFire':'Despertar o Sábio do Fogo','SageOfWater':'Despertar o Sábio da Água','SageOfShadow':'Despertar o Sábio das Sombras','SageOfSpirit':'Despertar o Sábio do Espírito','SageOfLight':'Despertar o Sábio da Luz','Goto_HyruleCastle':'Ir ao Castelo de Hyrule','DoorOfTime':'Abrir a Porta do Tempo','SageOfForest':'Despertar o Sábio da Floresta','Defeat_Ganon':'Derrotar Ganon','Get_StoneOfWater':'Conseguir a Safira Zora','SubEvent_MaskSalesman':'Loja da Máscara Feliz'};
+/* ---------- render ---------- */
+function slot(it,on,lv){const nm=L(it.name);return `<div class="slot ${on?'on':'off'}" title="${esc(nm+' — '+L(on?'obtido':'falta'))}">${icon(it.ic,it.col)}<span>${esc(nm)}</span>${lv?`<span class="lv">${esc(lv)}</span>`:''}</div>`}
+function heart(f){const id='h'+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 20 18"><defs><clipPath id="${id}"><rect width="${20*f}" height="18"/></clipPath></defs><path d="M10 17L2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="#3a1916" stroke="#7a2d26"/><path clip-path="url(#${id})" d="M10 17L2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="${C.red}"/></svg>`}
+
+function triforce(parts){
+ const s=$('triforce'),cx=200,W=400,H=350,h=H/2,w=W/2;
+ const tris=[[cx-w/2,0,'Sabedoria'],[0,h,'Poder'],[w,h,'Coragem']];
+ const order={Poder:parts[0],Sabedoria:parts[1],Coragem:parts[2]};
+ s.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#c89a2c"/></linearGradient></defs>`+
+ tris.map(([x,y,n],i)=>{const p=`M${x+w/2} ${y+4} L${x+w-4} ${y+h-2} L${x+4} ${y+h-2}Z`,f=order[n].v,fh=(h-6)*f;
+  return `<clipPath id="c${i}"><path d="${p}"/></clipPath><path d="${p}" fill="#0d1712" stroke="${C.gold}" stroke-width="2.5"/>
+  <rect class="fill" clip-path="url(#c${i})" x="${x}" y="${y+h-2-fh}" width="${w}" height="${fh}" fill="url(#gf)"/>
+  <path d="${p}" fill="none" stroke="#fff3" stroke-width="1"/>
+  <text x="${x+w/2}" y="${y+h-24}" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="24" fill="${f>.45?'#2a1d05':C.gold}">${pct(f)}%</text>`}).join('');
+}
+
+function render(P,Cap){
+ const g=k=>P.bool('IsGet.'+k)===true;
+ const own=it=>it.always||g(it.key);
+ const cnt=list=>list.filter(own).length;
+ // hearts / life
+ const mmax=P.intH(RAW.magicMax)??0;const life=P.int('PlayerStatus.Life')??0,maxLife=P.int('PlayerStatus.MaxLife')??12,rup=P.int('PlayerStatus.CurrentRupee')??0,mp=P.int('PlayerStatus.MP')??0;
+ const hearts=maxLife/4,heartF=Math.max(0,Math.min(1,(hearts-3)/17));
+ // upgrades
+ const upg=UPG.map(([b,n,ic,caps,u])=>{const cs=P.strH(RAW.lvl[b])||'';const m=cs.match(/_(Small|Medium|Large)$/);const lv=m?['Small','Medium','Large'].indexOf(m[1])+1:['Small','Medium','Large'].filter(s=>g(b+'_'+s)).length;return {b,n,ic,caps,u,lv}});
+ const wallet=upg[0];const walletCap=P.intH(RAW.maxRupee)??wallet.caps[Math.max(0,wallet.lv-1)];
+ // categories
+ const cats=[
+  {n:'Inventário',tri:0,have:cnt(INVENTORY),tot:INVENTORY.length},
+  {n:'Equipamento',tri:0,have:cnt(SWORDS)+cnt(SHIELDS)+cnt(GEAR),tot:SWORDS.length+SHIELDS.length+GEAR.length},
+  {n:'Melhorias de capacidade',tri:0,have:upg.reduce((a,u)=>a+u.lv,0),tot:upg.length*3},
+  {n:'Pedras espirituais',tri:1,have:cnt(STONES),tot:3},
+  {n:'Medalhões',tri:1,have:cnt(MEDALS),tot:6},
+  {n:'Canções',tri:1,have:cnt(SONGS),tot:12},
+  {n:'Máscaras',tri:2,have:cnt(MASKS),tot:MASKS.length},
+  {n:'Sequências de troca',tri:2,have:cnt(TRADE_C)+cnt(TRADE_A),tot:TRADE_C.length+TRADE_A.length},
+  {n:'Corações',tri:2,have:hearts-3,tot:17,unit:'corações extras'}];
+ const mres=MISSIONS.map(([k,n,kind])=>{const v=P.enm(k);const s=v==null?['—','t-na',0]:(ST[v]||['Em andamento','t-prog',.5]);return {k,n:L(n),kind:L(kind),s:[L(s[0]),s[1],s[2]]}});
+ cats.splice(6,0,{n:'Missões e minigames',tri:1,have:mres.filter(m=>m.s[2]===1).length,tot:mres.length});
+ const tri=[0,1,2].map(t=>{const cs=cats.filter(c=>c.tri===t);return {v:cs.reduce((a,c)=>a+c.have/c.tot,0)/cs.length}});
+ const overall=(tri[0].v+tri[1].v+tri[2].v)/3;
+ triforce(tri);
+ $('legend').innerHTML=`<div><div class="big">${pct(overall)}%</div><span>${L('conclusão geral')}</span></div>`+
+  ['Poder','Sabedoria','Coragem'].map((n,i)=>`<div><b>${L(n)}</b> <span class="v">${pct(tri[i].v)}%</span><span>${L(['itens, equipamento e melhorias','pedras, medalhões, canções e missões','máscaras, trocas e corações'][i])}</span></div>`).join('');
+
+ // caption
+ let locName='',isChild=null;
+ if(!Cap)$('thumb').removeAttribute('src');
+ if(Cap){const ss=Cap.strings(16).filter(Boolean);const path=ss.find(s=>s.includes('/'))||'';const plain=ss.find(s=>!s.includes('/'))||path.split('/')[0];
+  locName=LOCS[plain]?L(LOCS[plain]):plain.replace(/([a-z])([A-Z])/g,'$1 $2');isChild=/_Child/.test(path)?true:/_Adult/.test(path)?false:null;
+  const bin=Cap.binary().find(b=>b[0]===0xff&&b[1]===0xd8);if(bin){const url=URL.createObjectURL(new Blob([bin],{type:'image/jpeg'}));$('thumb').src=url}}
+ $('loc').textContent=locName||L('Local desconhecido');
+ const eqW=P.str('PlayerStatus.EquipWeapon'),eqS=P.str('PlayerStatus.EquipShield');
+ const nameOf=k=>{const n=[...SWORDS,...SHIELDS].find(x=>x.key===k)?.name;return n?L(n):'—'};
+ const objRaw=P.strH(RAW.objective)||'';const objTxt=objRaw?(OBJ[objRaw]?L(OBJ[objRaw]):objRaw.replace(/^SubEvent_/,'').replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')):'';
+ $('sub').textContent=TX[LANG].sub(isChild===false,fmt(cnt(SONGS)),fmt(cnt(STONES)),fmt(cnt(MEDALS)))+(objTxt?' · '+L('Objetivo')+': '+objTxt:'');
+ $('stats').innerHTML=[
+  [L('Corações'),TX[LANG].hearts(fmt(hearts)),`<div class="hearts">${Array.from({length:hearts},(_,i)=>heart(Math.max(0,Math.min(1,life/4-i)))).join('')}</div>`],
+  [L('Rupias'),`${fmt(rup)} / ${fmt(walletCap)}`,''],
+  [L('Magia'),mmax>0?`${fmt(mp)} / ${fmt(mmax)}`:L('Ainda não obtida'),mmax>=480?`<div class="mute" style="font-size:14px">${esc(L('Magia dupla'))}</div>`:''],
+  [L('Skulltulas Douradas'),`${fmt(P.intH(RAW.gsCount)??0)} / 100`,''],
+  [L('Equipado'),`${nameOf(eqW)}`,`<div class="mute" style="font-size:14px">${esc(nameOf(eqS))}</div>`]
+ ].map(([k,n,x])=>`<div class="stat"><div class="k">${k}</div><div class="n" style="${n.length>12?'font-size:17px;white-space:normal':''}">${esc(n)}</div>${x}</div>`).join('');
+
+ $('inv').innerHTML=`<div class="slots">${INVENTORY.map(it=>slot(it,own(it))).join('')}</div>`+
+  `<h3>${L('Conteúdos de garrafa já registrados')}</h3><div class="chips">${BOTTLES.filter(([k])=>g('Item_Bottle_'+k)).map(([,n])=>`<span class="chip">${esc(L(n))}</span>`).join('')||`<span class="mute">${L('Nenhum')}</span>`}</div>`;
+ $('quest').innerHTML=`<h3 style="margin-top:0">${L('Pedras espirituais')}</h3><div class="slots">${STONES.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Medalhões')}</h3><div class="slots">${MEDALS.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${TX[LANG].songs(cnt(SONGS))}</h3><div class="slots">${SONGS.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Outros')}</h3><div class="slots">${QUESTX.map(i=>slot(i,own(i))).join('')}</div>`;
+ $('equip').innerHTML=`<h3 style="margin-top:0">${L('Espadas e escudos')}</h3><div class="slots">${[...SWORDS,...SHIELDS].map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Roupas, botas, força e mergulho')}</h3><div class="slots">${GEAR.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Capacidade')}</h3><div class="slots">${upg.map(u=>slot({name:u.n,ic:u.ic,col:C.gold},u.lv>0,u.lv?TX[LANG].lvl(u.lv,fmt(u.caps[u.lv-1]),L(u.u)):TX[LANG].lvl0)).join('')}</div>`;
+ $('masks').innerHTML=`<h3 style="margin-top:0">${TX[LANG].masks(cnt(MASKS))}</h3><div class="slots">${MASKS.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Troca (criança)')}</h3><div class="slots">${TRADE_C.map(i=>slot(i,own(i))).join('')}</div>
+  <h3>${L('Troca (adulto, rumo à Espada Biggoron)')}</h3><div class="slots">${TRADE_A.map(i=>slot(i,own(i))).join('')}</div>`;
+ $('missions').innerHTML=`<tbody>${mres.map(m=>`<tr><td>${esc(m.n)}<span class="kind">${esc(m.kind)}</span></td><td><span class="tag ${m.s[1]}">${esc(m.s[0])}</span></td></tr>`).join('')}</tbody>`;
+ $('cats').innerHTML=cats.map(c=>`<div class="cat"><span>${esc(L(c.n))}</span><span class="pc">${fmt(Math.max(0,c.have))}/${fmt(c.tot)} · ${pct(Math.max(0,c.have)/c.tot)}%</span></div><div class="bar"><i style="width:${Math.max(0,c.have)/c.tot*100}%"></i></div>`).join('');
+ // ammo & bottles
+ const capOf=(b,h)=>{const u=upg.find(x=>x.b===b);if(!u||!u.lv)return 0;const m=h!=null?P.intH(h):null;return m>0?m:u.caps[u.lv-1]};
+ const ammo=[['Bombas',P.intH(RAW.bombs),capOf('Item_BombBag',RAW.bombMax),'bomb',C.blue],['Sementes Deku',P.intH(RAW.seeds),capOf('Item_BulletBag',RAW.maxSeeds),'nut',C.green],
+  ['Galhos Deku',P.intH(RAW.sticks),capOf('Item_StickBag',RAW.maxSticks),'stick',C.brown],['Nozes Deku',P.intH(RAW.nuts),capOf('Item_NutBag',RAW.maxNuts),'nut',C.brown],['Bombchus',null,g('Item_Bombchu')?50:0,'bomb',C.purple],['Flechas',null,capOf('Item_Quiver'),'arrow',C.white]];
+ const row=(ic,col,n,val,sub,f)=>`<div class="arow">${icon(ic,col)}<div><div class="cat"><span>${esc(L(n))}</span><span class="pc">${val}</span></div>${f==null?'<div class="note">'+esc(L(sub))+'</div>':`<div class="bar"><i style="width:${f*100}%"></i></div>`}</div></div>`;
+ const ammoHtml=ammo.map(([n,v,cap,ic,col])=>cap===0?row(ic,col,n,'—',n==='Flechas'?'Sem aljava ainda':n==='Bombchus'?'Ainda não obtidos':'Sem bolsa ainda',null)
+   :v==null?row(ic,col,n,`? / ${fmt(cap)}`,'Capacidade conhecida; quantidade ainda não mapeada',null):row(ic,col,n,`${fmt(v)} / ${fmt(cap)}`,'',Math.min(1,v/cap))).join('');
+ const bA=P.enmH(RAW.bottleA);
+ const has=i=>P.map.get(BOTTLE_SLOTS[i])?.v===1;
+ const bottles=['A','B','C','D','E'].map((x,i)=>['Garrafa '+x,!has(i)?L('Sem garrafa'):i===0&&bA!=null?L(BOTTLE_NAMES[bA]||'Conteúdo desconhecido'):L('Garrafa presente')]);
+ $('ammo').innerHTML=`<div><h3 style="margin-top:0">${L('Munição')}</h3>${ammoHtml}</div><div><h3 style="margin-top:0">${L('Garrafas')}</h3>${bottles.map(([n,v])=>row('bottle',v&&v!==L('Sem garrafa')?C.white:C.gray,n,v?esc(v):'?',n==='Garrafa A'&&v!==L('Sem garrafa')?'Conteúdo atual':'',null)).join('')}
+  <p class="note" style="margin-top:12px">${L('Chaves pequenas das masmorras e o conteúdo das garrafas B a E ainda não foram identificados no arquivo.')}</p></div>`;
+ // missing
+ const miss=[];
+ const add=(list,grp)=>list.forEach(i=>{if(!own(i))miss.push([L(i.name),grp])});
+ add(STONES,'Pedra espiritual');add(MEDALS,'Medalhão');add(SONGS,'Canção');add(INVENTORY,'Inventário');add(SWORDS,'Espada');add(SHIELDS,'Escudo');add(GEAR,'Equipamento');add(MASKS,'Máscara');add(TRADE_C,'Troca');add(TRADE_A,'Troca');add(QUESTX,'Missão');
+ upg.forEach(u=>{if(u.lv<3)miss.push([TX[LANG].next(L(u.n),u.caps[u.lv]?fmt(u.caps[u.lv]):null,L(u.u)),'Melhoria'])});
+ {const gsn=P.intH(RAW.gsCount);if(gsn!=null&&gsn<100)miss.push([TX[LANG].gsleft(100-gsn),'Missão'])}
+ if(hearts<20)miss.push([TX[LANG].moreHearts(fmt(20-hearts)),'Corações']);
+ $('missing').innerHTML=miss.map(([n,gp])=>`<li>${esc(n)} <small>· ${esc(L(gp))}</small></li>`).join('');
+ // checklist
+ const CPL=mm3('Complete');
+ ckApplySave({nb:BOTTLE_SLOTS.filter(h=>P.map.get(h)?.v===1).length,k64:k=>P.k64().has(k),kill:n=>P.int('DefeatedEnemyNum.Enemy_'+n)??0,gsn:P.intH(RAW.gsCount)??0,bh:h=>{const e=P.map.get(h>>>0);return !!(e&&e.t===0&&e.v===1)},g,mp,mmax,lvl:b=>(upg.find(u=>u.b===b)||{lv:0}).lv,done:k=>P.enm(k)===CPL});
+ {const v=P.intH(RAW.gsCount);ckGsSave=v!=null&&v>=0&&v<=100?v:null}
+ ckGsPairs=P.gsPairs().length;
+ ckSaveHearts=hearts;{const v=P.intH(RAW.hpCount);ckHpSave=v!=null&&v>=0&&v<=36?v:null;ckHpFromSave=null;
+  const hc=ckHpSave!=null?(maxLife-12-ckHpSave)/4:null;ckHcSave=hc!=null&&hc>=0&&hc<=8&&Number.isInteger(hc)?hc:null}
+ renderChecklist();
+ // raw
+ const on=[...P.map.values()].filter(e=>e.t===0&&e.v===1).length,allb=P.types[0]||0;
+ $('raw').innerHTML=`<p>${TX[LANG].raw(fmt(on),fmt(allb),(on/allb*100).toLocaleString(LOCALE[LANG],{maximumFractionDigits:1}),fmt(P.map.size))}</p>`;
+}
+
+let cur={P:null,Cap:null};
+const TITLE={pt:'Diário de Hyrule',en:'Hyrule Journal',es:'Diario de Hyrule'};
+const DEFAULT_LANG='en';
+function setLang(l){LANG=TR&&['pt','en','es'].includes(l)?l:'pt';document.documentElement.lang=LOCALE[LANG];document.title=TITLE[LANG];
+ for(const el of document.querySelectorAll('[data-tp]')){if(!el.dataset.src)el.dataset.src=el.dataset.tp;el.placeholder=L(el.dataset.src)}
+ for(const el of document.querySelectorAll('[data-t]')){if(!el.dataset.src)el.dataset.src=el.textContent.trim();el.textContent=L(el.dataset.src)}
+ for(const b of document.querySelectorAll('.lang'))b.setAttribute('aria-pressed',String(b.dataset.l===LANG));
+ if(cur.P)render(cur.P,cur.Cap);else $('sub').textContent=L('Abra o seu progress.sav (e o caption.sav) para ver o progresso.')}
+for(const b of document.querySelectorAll('.lang'))b.addEventListener('click',()=>{try{history.replaceState(null,'','#'+b.dataset.l)}catch(e){}setLang(b.dataset.l)});
+window.addEventListener('hashchange',()=>setLang(location.hash.slice(1)));
+setLang(['pt','en','es'].includes(location.hash.slice(1))?location.hash.slice(1):DEFAULT_LANG);
+/* Carrega um conjunto de arquivos: acha o progress e o caption (pelo nome ou pelo conteúdo) e, numa pasta, usa o save mais recente */
+async function loadFiles(list){
+ try{$('err').hidden=true;
+  const files=[...list].filter(f=>/\.sav$/i.test(f.name));
+  const dir=f=>(f.webkitRelativePath||f.name).split('/').slice(0,-1).join('/');
+  const parsed=[];
+  for(const f of files){try{const s=parse(await f.arrayBuffer());parsed.push({f,s,kind:/caption/i.test(f.name)?'Cap':/progress/i.test(f.name)?'P':(s.map.size>2000?'P':'Cap')})}catch(e){}}
+  const progs=parsed.filter(x=>x.kind==='P').sort((a,b)=>b.f.lastModified-a.f.lastModified);
+  const caps=parsed.filter(x=>x.kind==='Cap');
+  if(!progs.length){if(caps.length&&cur.P){cur.Cap=caps[0].s;render(cur.P,cur.Cap);return}throw new Error(L('Nenhum progress.sav encontrado nos arquivos escolhidos.'))}
+  const p=progs[0],c=caps.find(x=>dir(x.f)===dir(p.f))||(caps.length===1?caps[0]:null);
+  cur.P=p.s;cur.Cap=c?c.s:null;
+  document.body.classList.remove('is-empty');render(cur.P,cur.Cap)}
+ catch(e){$('err').textContent=e.message;$('err').hidden=false}}
+$('cktabs').addEventListener('click',e=>{const b=e.target.closest('.cktile');if(b){ckTab=b.dataset.k;renderChecklist()}});
+$('ckq').addEventListener('input',e=>{ckQuery=e.target.value;renderChecklist()});
+$('ckhide').addEventListener('change',e=>{ckHide=e.target.checked;renderChecklist()});
+const ckToggle=e=>{const id=e.target.dataset.id;if(!id)return;ckState[id]=e.target.checked;if(ckState[id]===!!ckAuto[id])delete ckState[id];ckSave();renderChecklist()};
+$('cklist').addEventListener('change',ckToggle);
+$('mapdetail').addEventListener('change',ckToggle);
+$('ckreset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){ckState={};ckSave();delete b.dataset.armed;b.firstElementChild.textContent=L('Limpar marcações');renderChecklist()}else{b.dataset.armed='1';b.firstElementChild.textContent=L('Confirmar');setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.firstElementChild.textContent=L('Limpar marcações')}},4000)}});
+/* mapa: clique, teclado, arrastar e zoom */
+{const svg=$('hmap'),box=svg.parentElement;let drag=null,moved=false;
+ const toVB=(cx,cy)=>{const b=svg.getBoundingClientRect();return [mapVB.x+(cx-b.left)/b.width*mapVB.w,mapVB.y+(cy-b.top)/b.height*mapVB.h]};
+ box.addEventListener('pointerdown',e=>{if(e.target.closest('.mapprog'))return;drag={x:e.clientX,y:e.clientY,vx:mapVB.x,vy:mapVB.y};moved=false;box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const b=svg.getBoundingClientRect(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(!moved)return;
+  mapVB.x=drag.vx-dx/b.width*mapVB.w;mapVB.y=drag.vy-dy/b.height*mapVB.h;mapClamp();svg.setAttribute('viewBox',`${mapVB.x} ${mapVB.y} ${mapVB.w} ${mapVB.h}`)});
+ box.addEventListener('pointerup',e=>{const was=drag;drag=null;if(was&&!moved){const g=document.elementFromPoint(e.clientX,e.clientY)?.closest('.reg');if(g){mapSel=g.dataset.r;mapFocus(REGIONS.find(r=>r.id===mapSel));renderMap()}}});
+ svg.addEventListener('keydown',e=>{const g=e.target.closest('.reg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();mapSel=g.dataset.r;mapFocus(REGIONS.find(r=>r.id===mapSel));renderMap()}});
+ box.addEventListener('wheel',e=>{e.preventDefault();const [cx,cy]=toVB(e.clientX,e.clientY);mapZoom(e.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
+ $('mzin').addEventListener('click',()=>mapZoom(1/1.3));$('mzout').addEventListener('click',()=>mapZoom(1.3));
+ $('mreset').addEventListener('click',()=>{mapVB={x:0,y:0,w:1000,h:700};mapSel=null;renderMap()});
+ new ResizeObserver(()=>{if(cur.P)renderMap()}).observe(box);
+ if(innerWidth<600)mapVB={x:250,y:0,w:560,h:700};
+ $('mapprog').addEventListener('click',()=>$('ck').scrollIntoView({behavior:'smooth'}));}
+/* modo de descoberta */
+let dB=null,dA=null;
+async function dLoad(which,f){try{const s=parse(await f.arrayBuffer());if(which==='b')dB=s;else dA=s;dRender()}catch(e){$('dOut').textContent=e.message}}
+$('dBefore').addEventListener('change',e=>{if(e.target.files[0])dLoad('b',e.target.files[0])});
+$('dAfter').addEventListener('change',e=>{if(e.target.files[0])dLoad('a',e.target.files[0])});
+function dRender(){
+ const out=$('dOut');if(!dB||!dA){out.textContent=L(dB||dA?'Falta carregar o outro save.':'');return}
+ const gs0=dB.intH(RAW.gsCount),gs1=dA.intH(RAW.gsCount),hp0=dB.intH(RAW.hpCount),hp1=dA.intH(RAW.hpCount);
+ const kind=gs1-gs0===1&&hp1===hp0?'gs':hp1-hp0===1&&gs1===gs0?'hp':null;
+ let ch=[];for(const [h,e] of dB.map){if(e.t===0&&e.v===0){const x=dA.map.get(h);if(x&&x.t===0&&x.v===1)ch.push(h)}}
+ if(kind==='gs'){const before=new Set(dB.gsPairs());const np=dA.gsPairs().filter(k=>!before.has(k));if(np.length===1)ch=['k'+np[0]]}
+ if(!kind){out.textContent=TX[LANG].dnone(gs0,gs1,hp0,hp1);return}
+ if(!ch.length||ch.length>12){out.textContent=TX[LANG].dmany(ch.length);return}
+ const cat=CATS.find(c=>c.k===kind),F=allFlags();
+ const known=Object.keys(F).find(id=>id.startsWith(kind)&&F[id].every(h=>ch.includes(h)));
+ if(known){const it=cat.items.find(x=>x.id===known);out.textContent=TX[LANG].dknown(it.num,ckName(it));return}
+ const opts=cat.items.filter(it=>!F[it.id]).map(it=>`<option value="${it.id}">${it.num}. ${esc(ckName(it))}${it.w?' · '+esc(ckWhere(it)):''}</option>`).join('');
+ out.innerHTML=`<p>${esc(TX[LANG].dfound(kind==='gs'?L('Skulltulas Douradas'):L('Peças de Coração'),kind==='gs'?gs0:hp0,kind==='gs'?gs1:hp1,ch.length))}</p>
+  <div class="dline"><select id="dSel" aria-label="${esc(L('Qual foi?'))}"><option value="">${esc(L('Qual foi?'))}</option>${opts}</select><button type="button" class="btn" id="dSave"><span>${esc(L('Salvar'))}</span></button></div><div id="dCode"></div>`;
+ $('dSave').addEventListener('click',()=>{const id=$('dSel').value;if(!id)return;flagsUser[id]=ch;try{localStorage.setItem(FLAG_KEY,JSON.stringify(flagsUser))}catch(e){}
+  const code=id+':'+ch.map(h=>typeof h==='string'?h:h.toString(16)).join(',');
+  $('dCode').innerHTML=`<p>${esc(L('Pronto! Ela agora é marcada sozinha. Para eu incluir no app para todo mundo, me mande este código:'))}</p><code>${esc(code)}</code><button type="button" class="btn" id="dCopy"><span>${esc(L('Copiar código'))}</span></button>`;
+  $('dCopy').addEventListener('click',()=>{navigator.clipboard?.writeText(code).catch(()=>{})});
+  if(cur.P)render(cur.P,cur.Cap)});
+}
+for(const id of ['fFiles','fFiles2','fDir','fDir2'])$(id).addEventListener('change',e=>{loadFiles(e.target.files);e.target.value=''});
+const dz=document.body;
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drop')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drop'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drop');loadFiles(e.dataTransfer.files)});
+if(!cur.P)$('sub').textContent=L('Abra o seu progress.sav (e o caption.sav) para ver o progresso.');
+}
+</script>
+</body>
+</html>
