@@ -67,6 +67,7 @@ p{margin:0}
 .quests{width:100%;border-collapse:collapse;font-size:15px}
 .quests td{padding:9px 6px;border-top:1px solid #24342a;vertical-align:middle}
 .quests td:last-child{text-align:right;white-space:nowrap}
+.dkeys th{font-weight:normal;color:#9fb3a4;font-size:13px;text-align:center;padding:6px}.dkeys th:first-child{text-align:left}.dkeys td{text-align:center}.dkeys td:first-child{text-align:left}.dkeys td:last-child{text-align:center}.dkeys .y{color:#7ddc8a}.dkeys .n{color:#55655a}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid}
 .t-done{color:var(--green);border-color:#3f6e2e}
 .t-prog{color:var(--gold);border-color:var(--line)}
@@ -203,6 +204,7 @@ body:not(.is-empty) #empty{display:none}
     <p class="note" data-t style="margin-top:10px">“Em andamento” quer dizer que o jogo registrou uma etapa intermediária dessa missão.</p></section>
   <section class="frame"><h2 data-t>Por categoria</h2><div id="cats"></div></section>
   <section class="frame" style="grid-column:1/-1"><h2 data-t>Munição e garrafas</h2><div class="grid2" id="ammo"></div></section>
+  <section class="frame" style="grid-column:1/-1"><h2 data-t>Itens de masmorra</h2><div style="overflow-x:auto"><table class="quests dkeys" id="dkeys"></table></div><p class="note" data-t>As chaves pequenas mostram quantas você tem agora, sem contar as já usadas em portas.</p></section>
   <section class="frame" style="grid-column:1/-1" id="mapsec">
     <div class="ckhead"><h2 data-t>Mapa de Hyrule</h2>
       <div class="mapbtns"><button type="button" class="btn" id="mzin" aria-label="Zoom +">+</button><button type="button" class="btn" id="mzout" aria-label="Zoom −">−</button><button type="button" class="btn" id="mreset"><span data-t>Mapa inteiro</span></button></div></div>
@@ -235,7 +237,7 @@ body:not(.is-empty) #empty{display:none}
   <section class="frame" style="grid-column:1/-1"><h2 data-t>O que falta pegar</h2><ul class="miss" id="missing"></ul></section>
   <section class="frame" style="grid-column:1/-1">
     <h2 data-t>Sobre a leitura</h2>
-    <p class="note" data-t>O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. Alguns itens ainda não tiveram o nome interno identificado (Lente da Verdade). Bombas, sementes, nozes, galhos, a garrafa A, o nível das bolsas e os limites de capacidade foram localizados pelo hash, comparando dois saves com os valores de um editor de save, por isso ficam fora das porcentagens. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.</p>
+    <p class="note" data-t>O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. As marcações sem nome conhecido (Skulltulas, Peças de Coração, garrafas, Lente da Verdade) foram identificadas comparando saves de antes e depois, com a ajuda de um editor de save. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.</p>
     <details style="margin-top:10px"><summary data-t>Dados brutos do arquivo</summary><div class="note" id="raw"></div></details>
   </section>
 </div></main>
@@ -300,6 +302,7 @@ const ICON={
  item:c=>`<rect x="5" y="5" width="14" height="14" rx="3" fill="${c}"/>`,
  wallet:c=>`<path d="M4 8h16v12H4z" fill="${c}"/><path d="M6 8l6-5 6 5" stroke="${c}" stroke-width="2" fill="none"/><circle cx="12" cy="14" r="2" fill="${C.gold}"/>`,
  boot:c=>`<path d="M7 3h7v10l6 3v5H5V13z" fill="${c}"/><path d="M5 18h15" stroke="#0005" stroke-width="2"/>`,
+ lens:c=>`<circle cx="10" cy="10" r="7" fill="#ffffff22" stroke="${c}" stroke-width="2.6"/><path d="M15 15l6 6" stroke="${C.gold}" stroke-width="3" stroke-linecap="round"/><path d="M5.5 10c2-3 7-3 9 0-2 3-7 3-9 0z" fill="${c}"/><circle cx="10" cy="10" r="1.4" fill="#000a"/>`,
  card:c=>`<rect x="3" y="6" width="18" height="12" rx="2" fill="${c}"/><circle cx="9" cy="12" r="3" fill="#0006"/>`,
  skull:c=>`<circle cx="12" cy="11" r="7" fill="${c}"/><rect x="8" y="16" width="8" height="5" fill="${c}"/><circle cx="9.5" cy="11" r="1.8" fill="#000a"/><circle cx="14.5" cy="11" r="1.8" fill="#000a"/>`};
 const icon=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k](c)}</svg>`;
@@ -311,7 +314,7 @@ const INVENTORY=[
  I('Item_Arrow_Fire','Flecha de Fogo','arrow',C.orange),I('Item_Arrow_Ice','Flecha de Gelo','arrow',C.blue),I('Item_Arrow_Light','Flecha de Luz','arrow',C.yellow),
  I('Item_DinFire',"Fogo de Din",'spell',C.red),I('Item_FaroreWind',"Vento de Farore",'spell',C.green),I('Item_NayruLove',"Amor de Nayru",'spell',C.blue),
  I('Item_Ocarina_Fairy','Ocarina das Fadas','ocarina',C.brown),I('Item_Ocarina_Time','Ocarina do Tempo','ocarina',C.blue),
- I('Item_Bombchu','Bombchu','bomb',C.purple),I('Item_Boomerang','Bumerangue','arrow',C.blue),I('Item_Hookshot','Hookshot','hook',C.red),I('Item_Longshot','Longshot','hook',C.blue),
+ I('Item_Bombchu','Bombchu','bomb',C.purple),I('Item_Boomerang','Bumerangue','arrow',C.blue),I('','Lente da Verdade','lens',C.purple,{chk:P=>LENS.some(h=>P.map.get(h)?.v===1)}),I('Item_Hookshot','Hookshot','hook',C.red),I('Item_Longshot','Longshot','hook',C.blue),
  I('Item_Hammer','Martelo Megaton','hammer',C.gray),I('Item_MagicBean','Feijões Mágicos','nut',C.pink),I('Item_Bottle','Garrafa','bottle',C.white)];
 const STONES=[I('Item_Stone_Forest','Esmeralda Kokiri','gem',C.green),I('Item_Stone_Fire','Rubi Goron','gem',C.red),I('Item_Stone_Water','Safira Zora','gem',C.blue)];
 const MEDALS=[I('Item_Medal_Forest','Medalhão da Floresta','medal',C.green),I('Item_Medal_Fire','Medalhão do Fogo','medal',C.red),I('Item_Medal_Water','Medalhão da Água','medal',C.blue),
@@ -356,9 +359,7 @@ const TR={
 'Sobre a leitura':['About the reading','Sobre la lectura'],
 'Dados brutos do arquivo':['Raw file data','Datos brutos del archivo'],
 '“Em andamento” quer dizer que o jogo registrou uma etapa intermediária dessa missão.':['“In progress” means the game recorded an intermediate step of that quest.','«En curso» significa que el juego registró una etapa intermedia de esa misión.'],
-'O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. Alguns itens ainda não tiveram o nome interno identificado (Lente da Verdade). Bombas, sementes, nozes, galhos, a garrafa A, o nível das bolsas e os limites de capacidade foram localizados pelo hash, comparando dois saves com os valores de um editor de save, por isso ficam fora das porcentagens. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.':
- ['The save uses the data format of the Switch Zelda engine: each value is stored under the Murmur3 hash of its name. This journal hashes the known names and reads the values straight from the file, in your browser; nothing is sent anywhere. Some items still have no identified internal name (Lens of Truth), so they are left out of the percentages. Bombs, seeds, nuts, sticks, bottle A, bag levels and capacity limits were located by hash, comparing two saves against the values shown by a save editor. The Slingshot and Bow are inferred from the first seed bag and the first quiver.',
-  'El save usa el formato de datos del motor de Zelda de Switch: cada dato se guarda con el hash (Murmur3) de su nombre. Este diario calcula los hashes de los nombres conocidos y lee los valores directamente del archivo, en tu navegador; no se envía nada fuera. Algunos objetos aún no tienen el nombre interno identificado (Lente de la Verdad), por eso quedan fuera de los porcentajes. Bombas, semillas, nueces, palos, la botella A, el nivel de las bolsas y los límites de capacidad se localizaron por hash, comparando dos saves con los valores de un editor de partidas. El Tirachinas y el Arco se deducen de la primera bolsa de semillas y del primer carcaj.'],
+'O save usa o formato de dados do motor de Zelda do Switch: cada informação é guardada com o hash (Murmur3) do seu nome. Este diário calcula os hashes dos nomes conhecidos e lê os valores direto do arquivo, no seu navegador; nada é enviado para fora. As marcações sem nome conhecido (Skulltulas, Peças de Coração, garrafas, Lente da Verdade) foram identificadas comparando saves de antes e depois, com a ajuda de um editor de save. Estilingue e Arco são deduzidos da primeira bolsa de sementes e da primeira aljava.':['The save uses the data format of the Switch Zelda engine: each value is stored under the Murmur3 hash of its name. This journal hashes the known names and reads the values straight from the file, in your browser; nothing is sent anywhere. Entries with no known name (Gold Skulltulas, Heart Pieces, bottles, Lens of Truth) were identified by comparing saves from before and after, with the help of a save editor. The Slingshot and Bow are inferred from the first seed bag and the first quiver.','El save usa el formato de datos del motor de Zelda de Switch: cada dato se guarda con el hash (Murmur3) de su nombre. Este diario calcula los hashes de los nombres conocidos y lee los valores directamente del archivo, en tu navegador; no se envía nada fuera. Las marcas sin nombre conocido (Skulltulas, piezas de corazón, botellas, Lente de la Verdad) se identificaron comparando saves de antes y después, con la ayuda de un editor de partidas. El Tirachinas y el Arco se deducen de la primera bolsa de semillas y del primer carcaj.'],
 'Galho Deku':['Deku Stick','Palo Deku'],'Noz Deku':['Deku Nut','Nuez Deku'],'Bombas':['Bombs','Bombas'],'Estilingue das Fadas':['Fairy Slingshot','Tirachinas de las hadas'],'Arco das Fadas':['Fairy Bow','Arco de las hadas'],
 'Flecha de Fogo':['Fire Arrow','Flecha de fuego'],'Flecha de Gelo':['Ice Arrow','Flecha de hielo'],'Flecha de Luz':['Light Arrow','Flecha de luz'],
 'Fogo de Din':["Din's Fire",'Fuego de Din'],'Vento de Farore':["Farore's Wind",'Viento de Farore'],'Amor de Nayru':["Nayru's Love",'Amor de Nayru'],
@@ -392,7 +393,7 @@ const TR={
 'Troca (criança)':['Trading (child)','Intercambio (niño)'],'Troca (adulto, rumo à Espada Biggoron)':["Trading (adult, toward Biggoron's Sword)",'Intercambio (adulto, hacia la Espada de Biggoron)'],
 'Munição':['Ammo','Munición'],'Garrafas':['Bottles','Botellas'],'Sementes Deku':['Deku Seeds','Semillas Deku'],'Bombchus':['Bombchus','Bombchus'],'Flechas':['Arrows','Flechas'],
 'Sem aljava ainda':['No quiver yet','Aún sin carcaj'],'Ainda não obtidos':['Not obtained yet','Aún no obtenidos'],'Sem bolsa ainda':['No bag yet','Aún sin bolsa'],'Capacidade conhecida; quantidade ainda não mapeada':['Capacity known; amount not mapped yet','Capacidad conocida; cantidad aún sin mapear'],
-'Conteúdo atual':['Current contents','Contenido actual'],'Ainda não mapeada':['Not mapped yet','Aún sin mapear'],'Chaves pequenas das masmorras e o conteúdo das garrafas B a E ainda não foram identificados no arquivo.':['Dungeon small keys and the contents of bottles B to E have not been identified in the file yet.','Las llaves pequeñas de las mazmorras y el contenido de las botellas B a E aún no se han identificado en el archivo.'],
+'Conteúdo atual':['Current contents','Contenido actual'],'Itens de masmorra':['Dungeon items','Objetos de mazmorra'],'Masmorra':['Dungeon','Mazmorra'],'Chaves pequenas':['Small keys','Llaves pequeñas'],'Mapa':['Map','Mapa'],'Bússola':['Compass','Brújula'],'Chave do chefe':['Boss key','Llave del jefe'],'Fortaleza Gerudo':["Gerudo's Fortress",'Fortaleza Gerudo'],'As chaves pequenas mostram quantas você tem agora, sem contar as já usadas em portas.':['Small keys show how many you hold right now, not the ones already used on doors.','Las llaves pequeñas muestran cuántas tienes ahora, sin contar las ya usadas en puertas.'],'Ainda não mapeada':['Not mapped yet','Aún sin mapear'],'Chaves pequenas das masmorras ainda não foram identificadas no arquivo.':['Dungeon small keys have not been identified in the file yet.','Las llaves pequeñas de las mazmorras aún no se han identificado en el archivo.'],
 'Pedra espiritual':['Spiritual Stone','Piedra espiritual'],'Medalhão':['Medallion','Medallón'],'Canção':['Song','Canción'],'Espada':['Sword','Espada'],'Escudo':['Shield','Escudo'],'Máscara':['Mask','Máscara'],'Troca':['Trading','Intercambio'],'Missão':['Quest','Misión'],'Melhoria':['Upgrade','Mejora'],
 'Garrafa A':['Bottle A','Botella A'],'Garrafa B':['Bottle B','Botella B'],'Garrafa C':['Bottle C','Botella C'],'Garrafa D':['Bottle D','Botella D'],'Garrafa E':['Bottle E','Botella E'],
 'obtido':['obtained','obtenido'],'falta':['missing','falta'],
@@ -452,10 +453,13 @@ const GS_KEYS=["a8d6182a5c956e14", "6789388e9fb9c92c", "35fb354fac262d34", "58c7
 /* chefe → masmorra → recompensa que o save guarda depois da vitória */
 /* 'garrafa presente' de cada espaço (A a E), confirmado no editor */
 const BOTTLE_SLOTS=[0xf39ce410,0x000ff6ea,0xf63b1194,0xb7f052ce,0xe27b136d];
+/* Lente da Verdade: duas marcações ligadas ao obtê-la (confirmado no editor) */
+const LENS=[0x7fe2a5b2,0xf88a5456];
 const BOSS_ID={'Gohma':'Gohma','King Dodongo':'Dodongo','Barinade':'Barinade','Phantom Ganon':'PhantomGanon','Volvagia':'Volvagia','Morpha':'Morpha','Bongo Bongo':'BongoBongo','Twinrova':'Twinrova'};
 const killed=(n,min=1)=>S=>S.kill(n)>=min;
 const bossOr=(b,k)=>S=>S.kill('DungeonBoss_'+BOSS_ID[b])>=1||S.g(k);
-const MINI_A={'Lizalfos':killed('Lizalfos'),'Stalfos':killed('Stalfos'),'Poe Sisters':S=>['Amy','Beth','Joelle'].every(n=>S.kill('Poe_'+n)>=1),'Dead Hand':killed('DeadHand'),'White Wolfos':killed('Wolfos_White')};
+const MINI_A={'Lizalfos':killed('Lizalfos'),'Stalfos':killed('Stalfos'),'Poe Sisters':S=>['Poe_Amy','Poe_Beth','Poe_Joelle','MiddleBoss_Poe_Meg'].every(n=>S.kill(n)>=1),'Dead Hand':killed('DeadHand'),'White Wolfos':killed('Wolfos_White'),'Big Octo':S=>S.kill('MiddleBoss_BigOcto')>=1||S.bh(mm3('Get_StoneOfWater_BigOctoDefeat')),'Flare Dancer':S=>S.kill('MiddleBoss_FlareDancer')>=1||S.bh(mm3('FireTemple_Room03_FlareDancerisDead'))||S.bh(mm3('FireTemple_Room24_FlareDancerisDead')),'Dark Link':S=>S.kill('MiddleBoss_DarkLink')>=1||S.bh(mm3('WaterTemple_DarkLink_Death')),'Iron Knuckle':S=>S.kill('IronKnuckle_Silver')>=1,'Nabooru-Knuckle':S=>S.kill('MiddleBoss_IronKnuckle_Nabooru')>=1||S.bh(mm3('Enemy_MiddleBoss_IronKnuckle_Nabooru_BossDefeat'))};
+const DUNGEON_INFO=[['InsideTheDekuTree','Grande Árvore Deku',0,0],['DodongoCavern','Caverna dos Dodongos',0,0],['InsideJabuJabuBelly','Barriga de Lord Jabu-Jabu',0,0],['ForestTemple','Templo da Floresta',1,1],['FireTemple','Templo do Fogo',1,1],['WaterTemple','Templo da Água',1,1],['ShadowTemple','Templo das Sombras',1,1],['SpiritTemple','Templo do Espírito',1,1],['BottomOfTheWell','Fundo do Poço',1,0],['IceCavern','Caverna de Gelo',0,0],['GerudoTrainingGround','Campo de Treinamento Gerudo',1,-1],['GerudoFortress','Fortaleza Gerudo',1,-1],['InsideGanonCastle','Castelo de Ganon',1,2]];
 const BOSSES=[["Gohma","Grande Árvore Deku","Item_Stone_Forest"],["King Dodongo","Caverna dos Dodongos","Item_Stone_Fire"],["Barinade","Barriga de Lord Jabu-Jabu","Item_Stone_Water"],["Phantom Ganon","Templo da Floresta","Item_Medal_Forest"],["Volvagia","Templo do Fogo","Item_Medal_Fire"],["Morpha","Templo da Água","Item_Medal_Water"],["Bongo Bongo","Templo das Sombras","Item_Medal_Shadow"],["Twinrova","Templo do Espírito","Item_Medal_Spirit"]];
 /* Cada entrada: n = nome (traduzido por L), w = onde, raw = nome próprio sem tradução, a = função que lê o save (true = feito, undefined = só manual) */
 const E=(n,w,a,raw)=>({n,w,a,raw});
@@ -470,8 +474,8 @@ const CATS=[
  {k:'equip',n:'Equipamento',items:[...SWORDS.filter(x=>x.key!=='Weapon_Sword_Giant'),...SHIELDS].map(it=>E(it.name,'',ownK(it.key))).concat([
    E('Túnica Kokiri','',()=>true),E('Túnica Goron','',ownK('Armor_Adult_Goron')),E('Túnica Zora','',ownK('Armor_Adult_Zora')),
    E('Botas Kokiri','',()=>true),E('Botas de Ferro','Caverna de Gelo',ownK('Armor_Adult_HeavyBoot')),E('Botas Voadoras','Templo das Sombras',ownK('Armor_Adult_HoverBoot'))])},
- {k:'items',n:'Itens',items:[...INVENTORY.filter(x=>x.key!=='Item_Bottle'),].map(it=>E(it.name,'',ownK(it.key))).concat([
-   E('Lente da Verdade','Fundo do Poço'),
+ {k:'items',n:'Itens',items:[...INVENTORY.filter(x=>x.key&&x.key!=='Item_Bottle'),].map(it=>E(it.name,'',ownK(it.key))).concat([
+   E('Lente da Verdade','Fundo do Poço',S=>LENS.some(h=>S.bh(h))),
    ...GEAR.filter(x=>/Gauntlet|Scale/.test(x.key)).map(it=>E(it.name,'',ownK(it.key))),
    E('Pedra da Agonia','',ownK('Item_AgonyStone')),E('Cartão de Sócio Gerudo','',ownK('Item_Token_Gerudo'))])},
  {k:'masks',n:'Máscaras',items:['Keaton','Skull','Spooky','Bunny','Truth'].map(m=>{const it=MASKS.find(x=>x.key==='Armor_Child_Mask_'+m);return E(it.name,'Loja da Máscara Feliz',ownK(it.key))})},
@@ -479,10 +483,10 @@ const CATS=[
  {k:'fairies',n:'Grandes Fadas',items:[E('Grande Fada da Montanha da Morte','Medidor de magia',S=>S.mmax>0||S.g('Item_FairyBless_MP')),E('Grande Fada do Castelo de Hyrule','Fogo de Din',ownK('Item_DinFire')),E('Grande Fada da Fonte de Zora','Vento de Farore',ownK('Item_FaroreWind')),E('Grande Fada do Colosso do Deserto','Amor de Nayru',ownK('Item_NayruLove')),E('Grande Fada da Cratera da Morte','Magia dupla',S=>S.mmax>=480||S.g('Item_FairyBless_MPDouble')),E('Grande Fada do Castelo de Ganon','Defesa dupla',ownK('Item_FairyBless_DefenseDouble'))]},
  {k:'upg',n:'Melhorias de capacidade',items:UPG.flatMap(([b,n])=>[2,3].map(l=>E(n,'nivel'+l,lvlAt(b,l)))).concat([E('Magia dupla','Grande Fada da Cratera da Morte',S=>S.mmax>=480||S.g('Item_FairyBless_MPDouble')),E('Defesa dupla','Grande Fada do Castelo de Ganon',ownK('Item_FairyBless_DefenseDouble'))])},
  {k:'stones',n:'Pedras e medalhões',items:[...STONES,...MEDALS].map(it=>E(it.name,'',ownK(it.key)))},
- {k:'dungeons',n:'Masmorras',items:BOSSES.map(([b,d,k])=>E(d,'',bossOr(b,k))).concat([E('Fundo do Poço','',killed('DeadHand')),E('Caverna de Gelo','',killed('Wolfos_White')),E('Campo de Treinamento Gerudo',''),E('Castelo de Ganon','',killed('DungeonBoss_Ganon'))])},
+ {k:'dungeons',n:'Masmorras',items:BOSSES.map(([b,d,k])=>E(d,'',bossOr(b,k))).concat([E('Fundo do Poço','',killed('DeadHand')),E('Caverna de Gelo','',killed('Wolfos_White')),E('Campo de Treinamento Gerudo','',S=>S.bh(mm3('IsGet.Item_Arrow_Ice'))||S.bh(mm3('GerudoTrainingGround_Dungeon_Room08_TBox'))),E('Castelo de Ganon','',killed('DungeonBoss_Ganon'))])},
  {k:'bosses',n:'Chefes',items:BOSSES.map(([b,d,k])=>E(b,d,bossOr(b,k),1)).concat([E('Ganondorf','Torre de Ganon',killed('DungeonBoss_Ganondorf'),1),E('Ganon','Castelo de Ganon',killed('DungeonBoss_Ganon'),1)])},
  {k:'mini',n:'Mini-chefes',items:[['Lizalfos','Caverna dos Dodongos'],['Big Octo','Barriga de Lord Jabu-Jabu'],['Stalfos','Templo da Floresta'],['Poe Sisters','Templo da Floresta'],['Flare Dancer','Templo do Fogo'],['Dark Link','Templo da Água'],['Dead Hand','Fundo do Poço'],['White Wolfos','Caverna de Gelo'],['Iron Knuckle','Templo do Espírito'],['Nabooru-Knuckle','Templo do Espírito']].map(([b,d])=>E(b,d,MINI_A[b],1))},
- {k:'side',n:'Missões paralelas',items:[E('Loja da Máscara Feliz','',done('Step_SubEvent_MaskSalesman')),E('Troca rumo à Espada Biggoron','',ownK('Weapon_Sword_Biggoron')),E('Casa da Skulltula','Vila Kakariko',S=>S.gsn>=100),E('Caça aos Grandes Poes','Campo de Hyrule',killed('Poe_Big',10)),E('Recolher os cucos de Anju','Vila Kakariko',done('Step_Minigame_CatchCucco')),E('Corrida com o Homem que Corre','',done('Step_SubEvent_RunningRace'))]}
+ {k:'side',n:'Missões paralelas',items:[E('Loja da Máscara Feliz','',done('Step_SubEvent_MaskSalesman')),E('Troca rumo à Espada Biggoron','',ownK('Weapon_Sword_Biggoron')),E('Casa da Skulltula','Vila Kakariko',S=>S.gsn>=100),E('Caça aos Grandes Poes','Campo de Hyrule',killed('Poe_Big',10)),E('Recolher os cucos de Anju','Vila Kakariko',S=>S.bh(mm3('MiniGame_CatchCucco_IsCompleted'))||S.done('Step_Minigame_CatchCucco')),E('Corrida com o Homem que Corre','',done('Step_SubEvent_RunningRace'))]}
 ];
 CATS.forEach(c=>c.items.forEach((it,i)=>{it.id=c.k+(i+1);it.num=i+1}));
 const CK_TOTAL=CATS.reduce((a,c)=>a+c.items.length,0);
@@ -616,6 +620,9 @@ function mapFocus(r){const w=420,h=w*mapRatio();mapVB={x:r.x-w/2,y:r.y-h/2,w,h};
 /* contadores do PouchData.<item>.StockNum e limites */
 const RAW={bombchus:0xdf7c517a,arrows:0x518ec74b,maxArrows:0x418db791,beans:0xb003124d,playSec:0xe573f564,gsCount:0x4735978,hpCount:0xe34c167,magicMax:0x12d63a97,bombMax:0xe753508b,objective:0x874c7ed4,bombs:0xdb1bcd4f,seeds:0x5fadf7fc,nuts:0xf30d9f54,sticks:0xb9494411,maxSticks:0x457616b0,maxNuts:0x735b00f7,maxSeeds:0xae8cc742,maxRupee:0xe0010a50,bottleA:0x7d48df76,
  lvl:{Item_Wallet:0x3e42affa,Item_BombBag:0xa835e3b0,Item_BulletBag:0xd732dd7f,Item_StickBag:0x2808ee1c,Item_NutBag:0xda3a7a7}};
+/* conteúdo de cada garrafa (A a E) e códigos de conteúdo sem nome conhecido */
+const BOTTLE_CONTENT=[0x7d48df76,0x1edd164a,0xb80c70a8,0xe4c1b1fc,0x365e1953];
+const BOTTLE_EXTRA={[0x73356827]:'Leite Lon Lon'};
 const BOTTLE_NAMES=Object.fromEntries([['Empty','Vazia'],['None','Sem garrafa'],['Poe','Poe'],['BigPoe','Grande Poe'],['Fairy','Fada'],['Bug','Insetos'],['Bugs','Insetos'],['Fish','Peixe'],['RedPotion','Poção vermelha'],['GreenPotion','Poção verde'],['BluePotion','Poção azul'],['Milk','Leite Lon Lon'],['HalfMilk','Meio leite'],['BlueFire','Fogo azul'],['Letter','Carta de Ruto'],['RutoLetter','Carta de Ruto']].map(([k,n])=>[mm3(k),n]));
 const OBJ={'SageOfFire':'Despertar o Sábio do Fogo','SageOfWater':'Despertar o Sábio da Água','SageOfShadow':'Despertar o Sábio das Sombras','SageOfSpirit':'Despertar o Sábio do Espírito','SageOfLight':'Despertar o Sábio da Luz','Goto_HyruleCastle':'Ir ao Castelo de Hyrule','DoorOfTime':'Abrir a Porta do Tempo','SageOfForest':'Despertar o Sábio da Floresta','Defeat_Ganon':'Derrotar Ganon','Get_StoneOfWater':'Conseguir a Safira Zora','SubEvent_MaskSalesman':'Loja da Máscara Feliz'};
 /* ---------- render ---------- */
@@ -636,7 +643,7 @@ function triforce(parts){
 
 function render(P,Cap){
  const g=k=>P.bool('IsGet.'+k)===true;
- const own=it=>it.always||g(it.key);
+ const own=it=>it.always||(it.chk?it.chk(P):g(it.key));
  const cnt=list=>list.filter(own).length;
  // hearts / life
  const mmax=P.intH(RAW.magicMax)??0;const life=P.int('PlayerStatus.Life')??0,maxLife=P.int('PlayerStatus.MaxLife')??12,rup=P.int('PlayerStatus.CurrentRupee')??0,mp=P.int('PlayerStatus.MP')??0;
@@ -704,11 +711,12 @@ function render(P,Cap){
  const row=(ic,col,n,val,sub,f)=>`<div class="arow">${icon(ic,col)}<div><div class="cat"><span>${esc(L(n))}</span><span class="pc">${val}</span></div>${f==null?'<div class="note">'+esc(L(sub))+'</div>':`<div class="bar"><i style="width:${f*100}%"></i></div>`}</div></div>`;
  const ammoHtml=ammo.map(([n,v,cap,ic,col])=>cap===0?row(ic,col,n,'—',n==='Flechas'?'Sem aljava ainda':n==='Bombchus'||n==='Feijões Mágicos'?'Ainda não obtidos':'Sem bolsa ainda',null)
    :v==null?row(ic,col,n,`? / ${fmt(cap)}`,'Capacidade conhecida; quantidade ainda não mapeada',null):row(ic,col,n,`${fmt(v)} / ${fmt(cap)}`,'',Math.min(1,v/cap))).join('');
- const bA=P.enmH(RAW.bottleA);
  const has=i=>P.map.get(BOTTLE_SLOTS[i])?.v===1;
- const bottles=['A','B','C','D','E'].map((x,i)=>['Garrafa '+x,!has(i)?L('Sem garrafa'):i===0&&bA!=null?L(BOTTLE_NAMES[bA]||'Conteúdo desconhecido'):L('Garrafa presente')]);
- $('ammo').innerHTML=`<div><h3 style="margin-top:0">${L('Munição')}</h3>${ammoHtml}</div><div><h3 style="margin-top:0">${L('Garrafas')}</h3>${bottles.map(([n,v])=>row('bottle',v&&v!==L('Sem garrafa')?C.white:C.gray,n,v?esc(v):'?',n==='Garrafa A'&&v!==L('Sem garrafa')?'Conteúdo atual':'',null)).join('')}
-  <p class="note" style="margin-top:12px">${L('Chaves pequenas das masmorras e o conteúdo das garrafas B a E ainda não foram identificados no arquivo.')}</p></div>`;
+ const bottles=['A','B','C','D','E'].map((x,i)=>{const v=P.enmH(BOTTLE_CONTENT[i]);return ['Garrafa '+x,!has(i)?L('Sem garrafa'):v==null?L('Garrafa presente'):L(BOTTLE_NAMES[v]||BOTTLE_EXTRA[v]||'Conteúdo desconhecido')]});
+ $('ammo').innerHTML=`<div><h3 style="margin-top:0">${L('Munição')}</h3>${ammoHtml}</div><div><h3 style="margin-top:0">${L('Garrafas')}</h3>${bottles.map(([n,v])=>row('bottle',v&&v!==L('Sem garrafa')?C.white:C.gray,n,v?esc(v):'?',v!==L('Sem garrafa')?'Conteúdo atual':'',null)).join('')}</div>`;
+ // dungeon items
+ {const yn=b=>b?'<span class="y">✓</span>':'<span class="n">—</span>';const bo=n=>P.map.get(mm3(n)>>>0)?.v===1;
+  $('dkeys').innerHTML=`<thead><tr><th>${L('Masmorra')}</th><th>${L('Chaves pequenas')}</th><th>${L('Mapa')}</th><th>${L('Bússola')}</th><th>${L('Chave do chefe')}</th></tr></thead><tbody>${DUNGEON_INFO.map(([k,n,sk,bk])=>{const d='DungeonInfo.'+k+'.';const keys=P.int(d+'SmallKeyNum');return `<tr><td>${esc(L(n))}</td><td>${sk?(keys??'—'):'<span class="n">·</span>'}</td><td>${bk<0||bk>1?'<span class="n">·</span>':yn(bo(d+'IsGetMap'))}</td><td>${bk<0||bk>1?'<span class="n">·</span>':yn(bo(d+'IsGetCompass'))}</td><td>${bk>0?yn(bo(d+'IsGetBossKey')):'<span class="n">·</span>'}</td></tr>`}).join('')}</tbody>`}
  // missing
  const miss=[];
  const add=(list,grp)=>list.forEach(i=>{if(!own(i))miss.push([L(i.name),grp])});

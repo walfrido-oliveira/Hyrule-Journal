@@ -18,6 +18,7 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 - **Save overview.** Shows the save thumbnail and location, hearts, rupees and wallet capacity, magic (including double magic), play time, equipped sword and shield, and the current story objective.
 - **Inventory and quest status.** Items, ocarinas, songs, Spiritual Stones, medallions, swords, shields, tunics, boots, strength and scale upgrades, masks and both trading sequences.
 - **Ammo and bottles.** Counts and capacities for bombs, bombchus, arrows, Deku seeds, sticks, nuts and magic beans, plus all five bottle slots.
+- **Dungeon items.** Small keys held, map, compass and boss key for every dungeon, including Gerudo Training Ground, Gerudo's Fortress and Ganon's Castle.
 - **100% checklist (273 entries in 15 categories).**
   - **All 100 Gold Skulltulas**, each one read individually from the save, with area, location and the age needed to reach it.
   - **All 36 Pieces of Heart**, each one read individually from the save.
@@ -102,6 +103,9 @@ These notes are for anyone building tools for this game.
 - **Play time.** Stored in seconds as an unsigned int with hash `0xe573f564`. Its growth between saves matches the wall-clock time between them; another counter, `0x3f8d9d86`, grows faster and is not play time.
 - **Enemy counters.** `DefeatedEnemyNum.Enemy_*` counts how many of each enemy you have defeated, for example `Enemy_DungeonBoss_Gohma` or `Enemy_Skulltula_Gold`.
 - **Gold Skulltulas.** They live in the **Bool64bitKey list** at the end of the file. Each collected Skulltula adds a **pair of 64-bit keys, `k` and `k + 2`**. The number of pairs always matched the in-game token count.
+- **Bottles.** Each slot (A to E) has a "bottle present" bool and an enum with its contents. The enum values are Murmur3 hashes of names such as `Empty`, `RedPotion`, `BlueFire`, `Fish`, `Letter`, `BigPoe`, `Poe`, `Bug`, `Fairy` and `HalfMilk`.
+- **Dungeon items.** Each dungeon has `DungeonInfo.<Name>.SmallKeyNum` (keys held now), plus `IsGetMap`, `IsGetCompass` and `IsGetBossKey`. Names include `InsideTheDekuTree`, `DodongoCavern`, `InsideJabuJabuBelly`, `BottomOfTheWell`, `GerudoTrainingGround`, `GerudoFortress` and `InsideGanonCastle`.
+- **Lens of Truth.** Getting it turns on two flags with no known name, `0x7fe2a5b2` and `0xf88a5456`.
 - **Pieces of Heart.** These are a mix: world pickups add one 64-bit key, events use named bools such as `SubEvent_FindRichard_GetHeartPiece`, and chest pieces use the chest's opened flag.
 - **Mapping method.** The individual Skulltula and Piece of Heart mappings were made by marking one entry at a time in a save editor, applying the change, and comparing the automatic backups in order.
 
@@ -109,15 +113,8 @@ These notes are for anyone building tools for this game.
 
 ## Known limitations
 
-- **Not read from the save yet:**
-  - **Items:** Lens of Truth.
-  - **Mini-bosses:** Big Octo, Flare Dancer, Dark Link, Iron Knuckle and Nabooru-Knuckle.
-  - **Dungeons:** Gerudo Training Ground.
-  - **Side quests:** Anju's Cuccos and the Running Man race.
-  - **Bottles:** the contents of bottles B to E.
-
-  You can still tick these by hand.
-- **Estimated from enemy counters:** some mini-bosses and two dungeons (Bottom of the Well and Ice Cavern) are marked when the matching enemy is defeated. For example, defeating any Stalfos ticks the Forest Temple's Stalfos.
+- **Running Man race:** read from its quest step (`Ready` → `Playing` → `Complete`), but no test save had finished the race yet, so the final value is assumed. You can still tick it by hand.
+- **Estimated from enemy counters:** Lizalfos, Stalfos, Dead Hand, White Wolfos and Iron Knuckle, plus two dungeons (Bottom of the Well and Ice Cavern), are marked when the matching enemy type is defeated anywhere. For example, defeating any Stalfos ticks the Forest Temple's Stalfos. Big Octo, Flare Dancer, Dark Link, Nabooru-Knuckle and the four Poe Sisters use their own mini-boss counters and flags.
 - **Your ticks stay in one browser:** manual ticks are kept in the browser where you made them and don't move between devices.
 - **Tested on one build:** the mappings were checked against saves from one version of the remake. Other versions or platforms may differ.
 
