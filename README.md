@@ -6,7 +6,7 @@
 
 Hyrule Journal is a single HTML file. Open it in any modern browser, load your save, and it shows your progress: every Gold Skulltula, every Piece of Heart, items, songs, masks, bosses and quests, plus an interactive map of Hyrule.
 
-**▶ Use it online: https://walfrido-oliveira.github.io/Hyrule-Journal/**
+<p align="center"><a href="https://walfrido-oliveira.github.io/Hyrule-Journal/"><b>▶ Open Hyrule Journal online</b></a><br><sub>walfrido-oliveira.github.io/Hyrule-Journal</sub></p>
 
 Everything runs locally in your browser. Your save is never uploaded anywhere.
 
@@ -38,7 +38,7 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 
 ## How to use
 
-1. Download `hyrule-journal.html` and open it in Chrome, Edge, Firefox or Safari.
+1. Open **[walfrido-oliveira.github.io/Hyrule-Journal](https://walfrido-oliveira.github.io/Hyrule-Journal/)**, or download `hyrule-journal.html` and open it in Chrome, Edge, Firefox or Safari.
 2. Load your save in any of these ways:
    - **Open save folder:** pick the folder that holds your save slots. The app finds `progress.sav` and `caption.sav` on its own. If the folder has several slots, it uses the most recent one.
    - **Open save:** select `progress.sav` and `caption.sav` together (Ctrl or Shift + click).
