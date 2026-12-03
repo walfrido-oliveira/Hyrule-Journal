@@ -15,9 +15,9 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 ## Features
 
 - **Overall completion.** A Triforce splits your progress into Power (items, equipment, upgrades), Wisdom (stones, medallions, songs, quests) and Courage (masks, trading, hearts).
-- **Save overview.** Shows the save thumbnail and location, hearts, rupees and wallet capacity, magic (including double magic), equipped sword and shield, and the current story objective.
+- **Save overview.** Shows the save thumbnail and location, hearts, rupees and wallet capacity, magic (including double magic), play time, equipped sword and shield, and the current story objective.
 - **Inventory and quest status.** Items, ocarinas, songs, Spiritual Stones, medallions, swords, shields, tunics, boots, strength and scale upgrades, masks and both trading sequences.
-- **Ammo and bottles.** Counts and capacities for bombs, Deku seeds, sticks and nuts, plus all five bottle slots.
+- **Ammo and bottles.** Counts and capacities for bombs, bombchus, arrows, Deku seeds, sticks, nuts and magic beans, plus all five bottle slots.
 - **100% checklist (273 entries in 15 categories).**
   - **All 100 Gold Skulltulas**, each one read individually from the save, with area, location and the age needed to reach it.
   - **All 36 Pieces of Heart**, each one read individually from the save.
@@ -98,6 +98,8 @@ These notes are for anyone building tools for this game.
 - **Key-value table.** The save is a table of entries. Each entry is identified by the **Murmur3 (32-bit, seed 0)** hash of its name, for example `IsGet.Item_Hookshot`, and has a type: bool, int, float, enum, string, array, binary, and so on.
 - **Items.** Items use `IsGet.<ActorName>`, for example `IsGet.Item_Medal_Forest`, `IsGet.Armor_Adult_HoverBoot` or `IsGet.Item_Melody_ZeldaLullaby`.
 - **Equipment and stats.** These sit under `PlayerStatus.*`, for example `PlayerStatus.MaxLife` (in quarter hearts), `PlayerStatus.CurrentRupee`, `PlayerStatus.MP` and `PlayerStatus.EquipWeapon`.
+- **Item counts.** Ammo and other stock use `PouchData.<ActorName>.StockNum`, for example `PouchData.Item_Bombchu.StockNum` or `PouchData.Item_Arrow_Normal.StockNum`.
+- **Play time.** Stored in seconds as an unsigned int with hash `0xe573f564`. Its growth between saves matches the wall-clock time between them; another counter, `0x3f8d9d86`, grows faster and is not play time.
 - **Enemy counters.** `DefeatedEnemyNum.Enemy_*` counts how many of each enemy you have defeated, for example `Enemy_DungeonBoss_Gohma` or `Enemy_Skulltula_Gold`.
 - **Gold Skulltulas.** They live in the **Bool64bitKey list** at the end of the file. Each collected Skulltula adds a **pair of 64-bit keys, `k` and `k + 2`**. The number of pairs always matched the in-game token count.
 - **Pieces of Heart.** These are a mix: world pickups add one 64-bit key, events use named bools such as `SubEvent_FindRichard_GetHeartPiece`, and chest pieces use the chest's opened flag.
