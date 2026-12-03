@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hyrule Journal</title>
+<title>Hyrule Journal · Ocarina of Time remake save tracker</title>
+<meta name="description" content="Free completion tracker for The Legend of Zelda: Ocarina of Time (remake). Load your save to see all 100 Gold Skulltulas, 36 Pieces of Heart, items, dungeon keys and side quests, with a 100% checklist and a map of Hyrule.">
+<link rel="canonical" href="https://walfrido-oliveira.github.io/Hyrule-Journal/hyrule-journal.html">
+<meta name="theme-color" content="#16261c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hyrule Journal">
+<meta property="og:title" content="Hyrule Journal · Ocarina of Time remake save tracker">
+<meta property="og:description" content="Free completion tracker for The Legend of Zelda: Ocarina of Time (remake). Load your save to see all 100 Gold Skulltulas, 36 Pieces of Heart, items, dungeon keys and side quests, with a 100% checklist and a map of Hyrule.">
+<meta property="og:url" content="https://walfrido-oliveira.github.io/Hyrule-Journal/hyrule-journal.html">
+<meta property="og:image" content="https://walfrido-oliveira.github.io/Hyrule-Journal/docs/images/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hyrule Journal · Ocarina of Time remake save tracker">
+<meta name="twitter:description" content="Free completion tracker for The Legend of Zelda: Ocarina of Time (remake). Load your save to see all 100 Gold Skulltulas, 36 Pieces of Heart, items, dungeon keys and side quests, with a 100% checklist and a map of Hyrule.">
+<meta name="twitter:image" content="https://walfrido-oliveira.github.io/Hyrule-Journal/docs/images/social.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Hyrule Journal","url":"https://walfrido-oliveira.github.io/Hyrule-Journal/","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","inLanguage":["en","pt","es"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free completion tracker for The Legend of Zelda: Ocarina of Time (remake). Load your save to see all 100 Gold Skulltulas, 36 Pieces of Heart, items, dungeon keys and side quests, with a 100% checklist and a map of Hyrule."}</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316261c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23e2bd5a' stroke-width='2.5'/%3E%3Cpath d='M10 22 Q21 17 31 22 V50 Q21 45 10 50 Z' fill='%23f3efe4'/%3E%3Cpath d='M54 22 Q43 17 33 22 V50 Q43 45 54 50 Z' fill='%23e7dfcb'/%3E%3Cpath d='M14 29h13M14 34h13M14 39h10M37 29h13M37 34h13M37 39h10' stroke='%236cc24a' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M32 6 L41 18 H23 Z' fill='%23e2bd5a' stroke='%2316261c' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -173,6 +189,7 @@ body:not(.is-empty) #empty{display:none}
     <svg viewBox="0 0 400 350" aria-hidden="true"><g fill="none" stroke="#e2bd5a" stroke-width="3"><path d="M200 6L298 173H102z"/><path d="M100 177L198 344H2z"/><path d="M300 177L398 344H202z"/></g></svg>
     <div>
       <h2 data-t>Carregue seu save para começar</h2>
+      <p data-t style="margin-bottom:10px">O Hyrule Journal é um rastreador de conclusão gratuito para The Legend of Zelda: Ocarina of Time (remake). Ele lê seu progress.sav e mostra as 100 Skulltulas Douradas, as 36 Peças de Coração, itens, canções, máscaras, chefes, itens de masmorra e missões paralelas, com um checklist de 100% e um mapa interativo de Hyrule.</p>
       <p data-t>Escolha a pasta do save, ou selecione o progress.sav e o caption.sav juntos (Ctrl ou Shift + clique). Também dá para arrastar os arquivos para esta página. O caption.sav traz a miniatura e o local onde você salvou.</p>
       <div class="files" style="margin-top:16px">
         <label class="btn primary"><span data-t>Abrir save</span><input type="file" id="fFiles2" accept=".sav" multiple></label>
@@ -400,7 +417,7 @@ const TR={
 'Garrafa A':['Bottle A','Botella A'],'Garrafa B':['Bottle B','Botella B'],'Garrafa C':['Bottle C','Botella C'],'Garrafa D':['Bottle D','Botella D'],'Garrafa E':['Bottle E','Botella E'],
 'obtido':['obtained','obtenido'],'falta':['missing','falta'],
 'Este arquivo não parece um save desse jogo (assinatura diferente).':["This file doesn't look like a save from this game (different signature).",'Este archivo no parece un save de este juego (firma distinta).'],
-'Carregue seu save para começar':['Load your save to begin','Carga tu save para empezar'],
+'O Hyrule Journal é um rastreador de conclusão gratuito para The Legend of Zelda: Ocarina of Time (remake). Ele lê seu progress.sav e mostra as 100 Skulltulas Douradas, as 36 Peças de Coração, itens, canções, máscaras, chefes, itens de masmorra e missões paralelas, com um checklist de 100% e um mapa interativo de Hyrule.':['Hyrule Journal is a free completion tracker for The Legend of Zelda: Ocarina of Time (remake). It reads your progress.sav and shows all 100 Gold Skulltulas, 36 Pieces of Heart, items, songs, masks, bosses, dungeon items and side quests, with a 100% checklist and an interactive map of Hyrule.','Hyrule Journal es un rastreador de progreso gratuito para The Legend of Zelda: Ocarina of Time (remake). Lee tu progress.sav y muestra las 100 Skulltulas doradas, las 36 piezas de corazón, objetos, canciones, máscaras, jefes, objetos de mazmorra y misiones secundarias, con una lista de 100% y un mapa interactivo de Hyrule.'],'Carregue seu save para começar':['Load your save to begin','Carga tu save para empezar'],
 'Escolha a pasta do save, ou selecione o progress.sav e o caption.sav juntos (Ctrl ou Shift + clique). Também dá para arrastar os arquivos para esta página. O caption.sav traz a miniatura e o local onde você salvou.':['Choose the save folder, or select progress.sav and caption.sav together (Ctrl or Shift + click). You can also drag the files onto this page. caption.sav adds the thumbnail and the place where you saved.','Elige la carpeta del save, o selecciona progress.sav y caption.sav juntos (Ctrl o Mayús + clic). También puedes arrastrar los archivos a esta página. El caption.sav añade la miniatura y el lugar donde guardaste.'],
 'Checklist 100%':['100% checklist','Checklist 100 %'],
 'Peças de Coração':['Heart Pieces','Piezas de corazón'],'Recipientes de Coração':['Heart Containers','Contenedores de corazón'],'Skulltulas Douradas':['Gold Skulltulas','Skulltulas doradas'],
@@ -741,7 +758,7 @@ function render(P,Cap){
 }
 
 let cur={P:null,Cap:null};
-const TITLE={pt:'Diário de Hyrule',en:'Hyrule Journal',es:'Diario de Hyrule'};
+const TITLE={pt:'Hyrule Journal · Rastreador de save de Ocarina of Time',en:'Hyrule Journal · Ocarina of Time remake save tracker',es:'Hyrule Journal · Rastreador de save de Ocarina of Time'};
 const DEFAULT_LANG='en';
 function setLang(l){LANG=TR&&['pt','en','es'].includes(l)?l:'pt';document.documentElement.lang=LOCALE[LANG];document.title=TITLE[LANG];
  for(const el of document.querySelectorAll('[data-tp]')){if(!el.dataset.src)el.dataset.src=el.dataset.tp;el.placeholder=L(el.dataset.src)}
