@@ -22,7 +22,7 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 - **100% checklist (273 entries in 15 categories).**
   - **All 100 Gold Skulltulas**, each one read individually from the save, with area, location and the age needed to reach it.
   - **All 36 Pieces of Heart**, each one read individually from the save.
-  - Heart Containers, songs, equipment, items, masks, bottles, Great Fairies, capacity upgrades, stones and medallions, dungeons, bosses, mini-bosses and side quests.
+  - Heart Containers, songs, equipment, items, masks, bottles, Great Fairies, capacity upgrades, stones and medallions, dungeons, bosses, mini-bosses and side quests (including Bombchu Bowling, read from its three prize flags).
   - Anything the save can confirm is ticked automatically and tagged "from save". Everything else can be ticked by hand, and your ticks are kept in your browser.
   - You can search by name or region and hide completed entries.
 - **Interactive map of Hyrule.** You can drag and zoom the map. Each region shows Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to see what it holds and its own completion percentage.
@@ -113,8 +113,8 @@ These notes are for anyone building tools for this game.
 
 ## Known limitations
 
-- **Running Man race:** read from its quest step (`Ready` → `Playing` → `Complete`), but no test save had finished the race yet, so the final value is assumed. You can still tick it by hand.
-- **Estimated from enemy counters:** Lizalfos, Stalfos, Dead Hand, White Wolfos and Iron Knuckle, plus two dungeons (Bottom of the Well and Ice Cavern), are marked when the matching enemy type is defeated anywhere. For example, defeating any Stalfos ticks the Forest Temple's Stalfos. Big Octo, Flare Dancer, Dark Link, Nabooru-Knuckle and the four Poe Sisters use their own mini-boss counters and flags.
+- **Partly estimated:** the Forest Temple Stalfos (room event plus at least two Stalfos defeated), the Ice Cavern White Wolfos (room event plus one defeated) and the Bottom of the Well Dead Hand (Dead Hand kills minus the Shadow Temple one) combine a room flag with an enemy counter. Bottom of the Well and Ice Cavern count as done when you have the Lens of Truth and the Iron Boots. The House of Skulltula is marked only at 100 tokens.
+- **Bombchu capacity:** the save has no capacity field for Bombchus, so 50 is assumed.
 - **Your ticks stay in one browser:** manual ticks are kept in the browser where you made them and don't move between devices.
 - **Tested on one build:** the mappings were checked against saves from one version of the remake. Other versions or platforms may differ.
 
