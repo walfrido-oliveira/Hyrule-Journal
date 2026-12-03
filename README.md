@@ -1,8 +1,12 @@
+<p align="center"><img src="docs/favicon.svg" width="96" alt="Hyrule Journal icon"></p>
+
 # Hyrule Journal
 
 **A completion tracker for *The Legend of Zelda: Ocarina of Time* (remake) that reads your save file and shows exactly what you have and what is still missing.**
 
 Hyrule Journal is a single HTML file. Open it in any modern browser, load your save, and it shows your progress: every Gold Skulltula, every Piece of Heart, items, songs, masks, bosses and quests, plus an interactive map of Hyrule.
+
+**▶ Use it online: https://walfrido-oliveira.github.io/Hyrule-Journal/**
 
 Everything runs locally in your browser. Your save is never uploaded anywhere.
 
