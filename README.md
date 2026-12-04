@@ -117,7 +117,8 @@ These notes are for anyone building tools for this game.
 
 ## Known limitations
 
-- **Partly estimated:** the Forest Temple Stalfos (room event plus at least two Stalfos defeated), the Ice Cavern White Wolfos (room event plus one defeated) and the Bottom of the Well Dead Hand (Dead Hand kills minus the Shadow Temple one) combine a room flag with an enemy counter. Bottom of the Well and Ice Cavern count as done when you have the Lens of Truth and the Iron Boots. The House of Skulltula is marked only at 100 tokens.
+- **House of Skulltula:** marked only at 100 tokens; no flag for the individual rewards (10, 20, 30, 40, 50) has been found yet.
+- **Magic Beans:** each soft-soil spot is read from its own flag (`Gimmick_MagicBeanSoil_<place>`), but it is not yet confirmed whether the flag stays on after the plant grows.
 - **Bombchu capacity:** the save has no capacity field for Bombchus, so 50 is assumed.
 - **Your ticks stay in one browser:** manual ticks are kept in the browser where you made them and don't move between devices.
 - **Tested on one build:** the mappings were checked against saves from one version of the remake. Other versions or platforms may differ.
