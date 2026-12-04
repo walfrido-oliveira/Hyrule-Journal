@@ -108,15 +108,20 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 .dline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .mapbtns{display:flex;gap:6px}.mapbtns .btn{min-width:44px;justify-content:center;font-weight:700}
 .mapwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
-.mapbox{position:relative;aspect-ratio:10/7;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#d4bd7c;touch-action:none;cursor:grab;box-shadow:inset 0 0 40px #5a3d1866}
+.mapbox{position:relative;aspect-ratio:10/7;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#d49d4f;touch-action:none;cursor:grab;box-shadow:inset 0 0 40px #5a3d1866}
 .mapbox:active{cursor:grabbing}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
 .reg{cursor:pointer}.reg:focus{outline:none}
-.reg .bn{fill:#efe0b0;stroke:#4a3a1f;stroke-width:1.5}
-.reg:hover .bn,.reg:focus .bn{fill:#fff0c4}
-.reg.sel .bn{fill:#ffe39a;stroke:#b8860b;stroke-width:3}
-.reg.full .bn{fill:#d6ecb4}
-.bt{font:700 15px Cinzel,Georgia,serif;fill:#2a1d05}
+.reg .bn{fill:#f3e4b8;stroke:#2a1a0b;stroke-width:1.5;transition:fill .15s}
+.reg .rb{fill:#8a5a2a;stroke:#2a1a0b;stroke-width:1}
+.reg .md{fill:#f3e4b8;stroke:#2a1a0b;stroke-width:1.6}.reg .mr{stroke:#a8452f}
+.reg .mp{font:800 10px "Alegreya Sans",sans-serif;fill:#2a1a0b}
+.reg .cb{fill:#3a2612;opacity:.92;stroke:#2a1a0b}
+.reg:hover .bn,.reg:focus .bn{fill:#fff3cf}
+.reg:hover,.reg:focus{filter:drop-shadow(0 3px 6px #0006)}
+.reg.sel .bn{fill:#ffe39a;stroke:#8a5a2a;stroke-width:3}
+.reg.full .bn{fill:#e3ecbf}.reg.full .rb{fill:#4f6d31}.reg.full .mr{stroke:#4f7d2a}.reg.full .md{fill:#e3ecbf}.reg.full .mp{fill:#3f6a22;font-size:14px}
+.bt{font:700 14px Cinzel,Georgia,serif;fill:#2a1a0b}
 .ct{font:700 12px "Alegreya Sans",sans-serif;fill:#efe7d2}.ct.ok{fill:#8fe06a}
 .mapprog{display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--gold);background:#16140ccc;color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .mapdetail{max-height:560px;overflow:auto;padding-right:4px}
@@ -577,13 +582,13 @@ const REGIONS=[
  {id:'lonlon',n:'Rancho Lon Lon',x:470,y:500,gs:['Lon Lon Ranch'],hp:['Lon Lon Ranch'],hc:[]},
  {id:'market',n:'Mercado e Castelo',x:500,y:200,gs:['Market','Hyrule Castle','Ganon Castle'],hp:['Market'],hc:[]},
  {id:'kakariko',n:'Vila Kakariko',x:705,y:250,gs:['Kakariko Village','Graveyard','Bottom of the Well','Shadow Temple'],hp:['Kakariko Village','Graveyard'],hc:[6]},
- {id:'deathmtn',n:'Montanha da Morte',x:690,y:95,gs:['Death Mountain Trail','Death Mountain Crater','Dodongo Cavern','Fire Temple'],hp:['Death Mountain Trail','Death Mountain Crater'],hc:[1,4]},
+ {id:'deathmtn',n:'Montanha da Morte',x:560,y:52,gs:['Death Mountain Trail','Death Mountain Crater','Dodongo Cavern','Fire Temple'],hp:['Death Mountain Trail','Death Mountain Crater'],hc:[1,4]},
  {id:'goron',n:'Cidade Goron',x:870,y:70,gs:['Goron City'],hp:['Goron City'],hc:[]},
  {id:'zorariver',n:'Rio Zora',x:835,y:330,gs:['Zora River'],hp:['Zora River'],hc:[]},
  {id:'zoradomain',n:'Domínio Zora',x:900,y:215,gs:['Zora Domain','Zora Fountain',"Inside Jabu-Jabu's Belly",'Ice Cavern'],hp:['Zora Domain','Zora Fountain'],hc:[2]},
  {id:'lake',n:'Lago Hylia',x:330,y:600,gs:['Lake Hylia','Water Temple'],hp:['Lake Hylia'],hc:[5]},
  {id:'gerudo',n:'Vale Gerudo',x:235,y:430,gs:['Gerudo Valley','Gerudo Fortress'],hp:['Gerudo Valley','Gerudo Fortress'],hc:[]},
- {id:'desert',n:'Deserto',x:95,y:300,gs:['Haunted Wasteland','Desert Colossus','Spirit Temple'],hp:['Desert Colossus'],hc:[7]}];
+ {id:'desert',n:'Deserto',x:130,y:300,gs:['Haunted Wasteland','Desert Colossus','Spirit Temple'],hp:['Desert Colossus'],hc:[7]}];
 let mapSel=null,mapVB={x:0,y:0,w:1000,h:700};
 const mapRatio=()=>{const b=$('hmap')?.parentElement;return b&&b.clientWidth?b.clientHeight/b.clientWidth:0.7};
 function regionItems(r){
@@ -597,49 +602,156 @@ const MAPICON={
  hp:`<path d="M0 7L-6 1a3.6 3.6 0 0 1 6-4.4V7z" fill="#e0473b"/><path d="M0 7L6 1a3.6 3.6 0 0 0-6-4.4" fill="none" stroke="#e0473b" stroke-width="1.2" stroke-dasharray="2 1.5"/>`,
  hc:`<path d="M0 7L-6 1a3.6 3.6 0 0 1 6-4.4 3.6 3.6 0 0 1 6 4.4z" fill="#e0473b" stroke="#fff6" stroke-width=".8"/>`};
 function mapScenery(){
- /* desenho próprio: relevo, florestas, rios e lago sobre pergaminho */
- let s=`<defs><radialGradient id="pg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#e9d9a6"/><stop offset=".75" stop-color="#d4bd7c"/><stop offset="1" stop-color="#a98b4a"/></radialGradient>
- <linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb4c4"/><stop offset="1" stop-color="#4f8aa0"/></linearGradient>
- <linearGradient id="ds" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8b56a"/><stop offset="1" stop-color="#e2c98a" stop-opacity="0"/></linearGradient></defs>
+ /* desenho próprio em estilo de mapa a nanquim sobre pergaminho, com aguadas de aquarela */
+ let seed=23;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const J=a=>(rnd()-.5)*2*a;
+ const INK='#2a1a0b',f=n=>n.toFixed(1);
+ /* curva suave (Catmull-Rom) por uma lista de pontos */
+ const cr=(p,closed=true)=>{const n=p.length,g=i=>p[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))];let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+  for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+   d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}
+  return d+(closed?'Z':'')};
+ const wob=(p,a)=>p.map(([x,y])=>[x+J(a),y+J(a)]);
+ /* linha "à mão": divide o traço e treme um pouco */
+ const hand=(pts,a=1.2)=>{const o=[];for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14));
+  for(let k=0;k<n;k++){const t=k/n;o.push([x1+(x2-x1)*t+(k?J(a):0),y1+(y2-y1)*t+(k?J(a):0)])}}o.push(pts[pts.length-1]);return cr(o,false)};
+ const LAND=[[60,110],[120,52],[210,38],[320,30],[430,22],[560,18],[680,14],[780,26],[870,22],[950,48],[982,118],[968,210],[986,300],[970,400],[988,500],[972,600],[940,668],[840,684],[730,676],[640,690],[560,692],[470,696],[380,690],[310,668],[250,620],[185,596],[120,566],[70,520],[38,450],[28,360],[42,270],[30,190]];
+ const land=cr(LAND);
+ let s=`<defs>
+ <radialGradient id="pg" cx="50%" cy="46%" r="78%"><stop offset="0" stop-color="#e4b766"/><stop offset=".65" stop-color="#d49d4f"/><stop offset="1" stop-color="#a86a2a"/></radialGradient>
+ <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .05 0 0 0 .2 0"/></filter>
+ <filter id="mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .28 0 0 0 0 .06 0 0 0 .55 -.18"/></filter>
+ <filter id="wash" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="30"/><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+ <clipPath id="landclip"><path d="${land}"/></clipPath>
+ <pattern id="waves" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M1 7q5-5 10 0t10 0" fill="none" stroke="#1d3a33" stroke-width="1.1" opacity=".55"/></pattern>
+ </defs>
  <rect x="-200" y="-200" width="1400" height="1100" fill="url(#pg)"/>
- <path d="M-200 120 C 60 140 140 260 160 380 S 120 620 -200 640Z" fill="url(#ds)" opacity=".9"/>
- <path d="M300 300 C 380 250 640 250 720 320 S 700 520 560 560 S 300 500 300 300Z" fill="#c9b36a" opacity=".55"/>`;
- let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- /* montanhas ao norte */
- for(let i=0;i<14;i++){const x=560+i*34+rnd()*20,y=40+rnd()*70,w=60+rnd()*40,h=60+rnd()*50;
-  s+=`<path d="M${x-w/2} ${y+h/2} L${x} ${y-h/2} L${x+w/2} ${y+h/2}Z" fill="#9c7b47" stroke="#4a3a1f" stroke-width="1.5"/><path d="M${x} ${y-h/2} L${x+w/2} ${y+h/2} L${x+w/8} ${y+h/2}Z" fill="#6f5530" opacity=".6"/>`}
- s+=`<circle cx="700" cy="30" r="16" fill="#e0473b" opacity=".35"/>`;
- /* florestas a leste e sudeste */
- for(let i=0;i<70;i++){const cx=650+rnd()*330,cy=470+rnd()*200,r=10+rnd()*10;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#5d7a3a" stroke="#2f3f1d" stroke-width="1.2"/><circle cx="${cx-r/3}" cy="${cy-r/3}" r="${r/2.4}" fill="#7d9a52"/>`}
- /* rio Zora e lago */
- s+=`<path d="M960 170 C 900 260 860 300 800 340 S 640 420 560 470 S 470 560 470 610" fill="none" stroke="#5f97ab" stroke-width="9" stroke-linecap="round"/>
- <path d="M960 170 C 900 260 860 300 800 340 S 640 420 560 470 S 470 560 470 610" fill="none" stroke="#a8d3df" stroke-width="3" stroke-linecap="round" opacity=".7"/>
- <path d="M360 600 C 380 560 520 560 560 600 S 560 690 470 700 S 330 660 360 600Z" fill="url(#lk)" stroke="#2f5f70" stroke-width="2"/>
- <circle cx="960" cy="150" r="34" fill="url(#lk)" stroke="#2f5f70" stroke-width="2"/>`;
- /* vale gerudo: cânion */
- s+=`<path d="M300 430 C 260 400 200 420 150 380" fill="none" stroke="#7a5a2c" stroke-width="14" stroke-linecap="round" opacity=".6"/>`;
- /* castelo, vila e rancho (silhuetas simples) */
- const house=(x,y,c)=>`<rect x="${x-9}" y="${y-6}" width="18" height="12" fill="${c}" stroke="#4a3a1f"/><path d="M${x-12} ${y-6} L${x} ${y-16} L${x+12} ${y-6}Z" fill="#a8452f" stroke="#4a3a1f"/>`;
- s+=`<g>${[[488,160],[512,150],[500,138]].map(([x,y])=>`<rect x="${x-7}" y="${y-22}" width="14" height="34" fill="#cbbd96" stroke="#4a3a1f"/><path d="M${x-9} ${y-22} L${x} ${y-36} L${x+9} ${y-22}Z" fill="#3d5f8a" stroke="#4a3a1f"/>`).join('')}</g>`;
- s+=[[690,215],[716,222],[700,240],[728,205]].map(([x,y])=>house(x,y,'#e2d2a6')).join('')+[[462,468],[484,474]].map(([x,y])=>house(x,y,'#d8c08a')).join('');
- s+=`<path d="M60 250 L80 200 L100 250Z" fill="#c29a55" stroke="#4a3a1f"/><path d="M40 270 L70 225 L95 270Z" fill="#b48a49" stroke="#4a3a1f"/>`;
+ <rect x="-200" y="-200" width="1400" height="1100" filter="url(#mottle)"/>`;
+ /* massa de terra com aguadas de aquarela */
+ s+=`<path d="${land}" fill="#6b4c1e" opacity=".35" filter="url(#soft)" transform="translate(3 5)"/>
+ <path d="${land}" fill="#cdbd78" opacity=".7"/>
+ <g clip-path="url(#landclip)"><g filter="url(#wash)">
+  <path d="${cr([[30,70],[200,40],[270,120],[255,260],[215,380],[120,450],[40,420],[20,240]])}" fill="#e9c66c" opacity=".85"/>
+  <path d="${cr([[300,250],[470,225],[640,265],[800,300],[820,420],[740,520],[600,580],[420,575],[300,520],[270,390]])}" fill="#9fb15a" opacity=".8"/>
+  <path d="${cr([[400,320],[560,300],[680,360],[640,470],[480,500],[380,440]])}" fill="#c3c879" opacity=".7"/>
+  <path d="${cr([[620,470],[800,430],[990,450],[990,700],[620,700],[590,590]])}" fill="#5f7e3c" opacity=".85"/>
+  <path d="${cr([[300,10],[600,0],[990,20],[990,170],[800,200],[600,175],[420,190],[300,150]])}" fill="#a08355" opacity=".5"/>
+  <path d="${cr([[640,180],[790,170],[830,250],[720,290],[630,260]])}" fill="#b2bd69" opacity=".75"/>
+  <path d="${cr([[840,170],[990,160],[990,440],[880,450],[830,330]])}" fill="#8c7650" opacity=".45"/>
+  <path d="${cr([[130,380],[330,395],[335,445],[140,445]])}" fill="#7d5a30" opacity=".55"/>
+ </g></g>
+ <path d="${land}" fill="none" stroke="#5a3a14" stroke-width="2.2" opacity=".55"/>`;
+ /* dunas e pontilhado do deserto */
+ for(let i=0;i<26;i++){const x=40+rnd()*200,y=80+rnd()*300,w=10+rnd()*16;
+  s+=`<path d="M${f(x-w)} ${f(y)} q${f(w)} ${f(-w*.5)} ${f(w*2)} 0" fill="none" stroke="${INK}" stroke-width="1" opacity=".55"/>`;
+  for(let k=0;k<3;k++)s+=`<circle cx="${f(x-w*.5+rnd()*w)}" cy="${f(y+2+rnd()*4)}" r=".7" fill="${INK}" opacity=".5"/>`}
+ /* tufos de grama no campo */
+ for(let i=0;i<70;i++){const x=290+rnd()*520,y=250+rnd()*320;if(Math.hypot(x-530,y-440)>260)continue;
+  s+=`<path d="M${f(x)} ${f(y)} l-2 -5 M${f(x+2)} ${f(y)} l0 -6 M${f(x+4)} ${f(y)} l2 -5" stroke="${INK}" stroke-width=".8" opacity=".45"/>`}
+ /* estradas: leito claro com bordas a nanquim */
+ const roads=[[[500,222],[505,270],[512,330],[520,388]],[[520,392],[580,360],[640,318],[700,268]],[[520,396],[495,430],[478,452]],[[520,398],[450,412],[380,425],[300,432]],
+  [[520,402],[480,460],[440,520],[400,568]],[[524,404],[600,452],[680,520],[740,580]],[[700,262],[690,220],[705,180],[688,140]],[[560,420],[660,400],[760,370],[830,330]],
+  [[300,432],[240,440],[180,410],[130,380]]];
+ roads.forEach(r=>{const d=hand(r,2);s+=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".75"/><path d="${d}" fill="none" stroke="#efdcaa" stroke-width="6.4" stroke-linecap="round"/>`});
+ /* rio com margens a nanquim e pontes */
+ const river=hand([[935,182],[905,236],[860,290],[820,330],[740,372],[660,415],[590,452],[540,490],[500,540],[472,584]],3);
+ s+=`<path d="${river}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${river}" fill="none" stroke="#6f9d8c" stroke-width="9.5" stroke-linecap="round"/><path d="${river}" fill="none" stroke="#b8d6c8" stroke-width="1.6" stroke-dasharray="6 10" opacity=".8"/>`;
+ const bridge=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-13" y="-6" width="26" height="12" fill="#b88a4f" stroke="${INK}" stroke-width="1.3"/><path d="M-7 -6v12M0 -6v12M7 -6v12" stroke="${INK}" stroke-width=".8"/><path d="M-13 -7h26M-13 7h26" stroke="${INK}" stroke-width="1.6"/></g>`;
+ s+=bridge(612,442,-30)+bridge(788,350,-28);
+ /* lago Hylia: água escura com ondas, ilha, ponte e um farol */
+ const lake=cr([[330,605],[360,566],[440,552],[520,560],[575,588],[590,640],[555,684],[470,694],[385,684],[338,650]]);
+ s+=`<path d="${lake}" fill="#4d7566"/><path d="${lake}" fill="url(#waves)"/><path d="${lake}" fill="none" stroke="${INK}" stroke-width="2.4"/>
+  <path d="${cr([[430,626],[452,614],[476,622],[466,640],[440,640]])}" fill="#a9b45c" stroke="${INK}" stroke-width="1.4"/><circle cx="455" cy="625" r="4" fill="#d8c79a" stroke="${INK}"/>
+  <path d="M432 632 L372 600" stroke="${INK}" stroke-width="5"/><path d="M432 632 L372 600" stroke="#b88a4f" stroke-width="3" stroke-dasharray="3 1.5"/>
+  <g transform="translate(362 584)"><path d="M-7 14 L-5 -14 L5 -14 L7 14Z" fill="#e3d3a6" stroke="${INK}" stroke-width="1.3"/><path d="M-9 -14 L0 -26 L9 -14Z" fill="#5f8f86" stroke="${INK}" stroke-width="1.3"/><rect x="-2" y="-8" width="4" height="6" fill="${INK}"/></g>`;
+ /* fonte de Zora e cachoeira */
+ s+=`<path d="${cr([[900,150],[915,112],[952,104],[972,134],[962,168],[920,176]])}" fill="#4d7566" stroke="${INK}" stroke-width="2"/><path d="${cr([[900,150],[915,112],[952,104],[972,134],[962,168],[920,176]])}" fill="url(#waves)"/>
+  <path d="M928 172 L942 172 L944 190 L926 190Z" fill="#b8d6c8" stroke="${INK}"/><path d="M931 174v15M935 174v15M939 174v15" stroke="#fff" stroke-width=".8"/>`;
+ /* cordilheiras a nanquim, com hachura no lado da sombra */
+ const mtn=(x,y,w,h,fill='#cdb07a')=>{const L=[x-w/2,y],P=[x+J(w*.08),y-h],R=[x+w/2,y];let o=`<path d="${hand([L,[x-w*.25+J(2),y-h*.5],P,[x+w*.22+J(2),y-h*.52],R],.8)}" fill="${fill}" stroke="${INK}" stroke-width="1.3"/>`;
+  const n=Math.round(h/5);for(let k=1;k<n;k++){const t=k/n,sx=P[0]+(R[0]-P[0])*t,sy=P[1]+(R[1]-P[1])*t,len=Math.min(h*.45,(y-sy)*.9);
+   o+=`<path d="M${f(sx-1)} ${f(sy+1)} l${f(-len*.35)} ${f(len)}" stroke="${INK}" stroke-width=".8" opacity=".7"/>`}
+  o+=`<path d="M${f(P[0])} ${f(P[1])} L${f(R[0])} ${f(R[1])} L${f(x+w*.05)} ${f(y)}Z" fill="#6b4a22" opacity=".28"/>`;
+  o+=`<path d="${hand([P,[x+J(3),y-h*.45],[x+w*.05,y]],1)}" fill="none" stroke="${INK}" stroke-width=".9"/>`;return o};
+ const M=[];
+ for(let gx=300;gx<965;gx+=34)for(let gy=40;gy<168;gy+=30){const x=gx+J(12),y=gy+J(8);
+  if(Math.abs(x-500)<95&&y>70)continue;if(Math.abs(x-700)<85&&y<165)continue;if(x>880&&y>95)continue;M.push([x,y,40+rnd()*24,30+rnd()*24])}
+ for(let gy=120;gy<380;gy+=30)for(let gx=232;gx<320;gx+=30){M.push([gx+J(10),gy+J(8),34+rnd()*18,26+rnd()*18])}
+ for(let gy=470;gy<560;gy+=28)for(let gx=240;gx<315;gx+=30)M.push([gx+J(10),gy+J(8),30+rnd()*14,22+rnd()*14]);
+ for(let gy=240;gy<430;gy+=32)M.push([970+J(8),gy+J(8),34,26+rnd()*12]);
+ M.sort((a,b)=>a[1]-b[1]).forEach(([x,y,w,h])=>s+=mtn(x,y,w,h));
+ /* vulcão da Montanha da Morte */
+ s+=`<g><path d="${hand([[620,162],[662,96],[684,54],[716,54],[738,96],[782,162]],1)}" fill="#c9a874" stroke="${INK}" stroke-width="1.8"/>`;
+ for(let k=0;k<14;k++){const t=k/14,sx=716+(782-716)*t,sy=54+(162-54)*t;s+=`<path d="M${f(sx)} ${f(sy)} l${f(-6-t*8)} ${f(12+t*16)}" stroke="${INK}" stroke-width=".9" opacity=".7"/>`}
+ s+=`<path d="M650 150 q30 -40 60 -48 q30 8 58 48" fill="none" stroke="${INK}" stroke-width=".9" opacity=".6"/><ellipse cx="700" cy="54" rx="16" ry="5" fill="#e0473b" stroke="${INK}"/>
+  <path d="M694 56 q-6 22 -2 46 M706 56 q8 18 4 40" stroke="#d2452f" stroke-width="2.4" fill="none"/>
+  <g fill="#efdcaa" stroke="${INK}" stroke-width="1.1">${[[700,40,9],[690,28,10],[706,16,12],[694,4,10],[712,-6,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+  <path d="M836 98 q8 -14 18 0z" fill="${INK}"/><path d="M830 100 h30" stroke="${INK}" stroke-width="1.4"/></g>`;
+ /* árvores em forma de cogumelo, com pontilhado de sombra */
+ const tree=(x,y,r,c='#7f9446')=>{/* copa em cúpula com borda ondulada e base achatada */
+  const n=9,top=[];for(let k=0;k<=n;k++){const a=Math.PI+Math.PI*k/n;top.push([x+Math.cos(a)*r,y+Math.sin(a)*r*1.15])}
+  let d=`M${f(top[0][0])} ${f(top[0][1])}`;for(let k=1;k<=n;k++)d+=`A${f(r*.24)} ${f(r*.24)} 0 0 1 ${f(top[k][0])} ${f(top[k][1])}`;
+  d+=`Q${f(x+r*.5)} ${f(y+r*.32)} ${f(x)} ${f(y+r*.22)} Q${f(x-r*.5)} ${f(y+r*.32)} ${f(x-r)} ${f(y)}Z`;
+  let o=`<path d="M${f(x-r*.16)} ${f(y+r*.2)} L${f(x-r*.22)} ${f(y+r*.8)} L${f(x+r*.22)} ${f(y+r*.8)} L${f(x+r*.16)} ${f(y+r*.2)}Z" fill="#6b4a22" stroke="${INK}" stroke-width=".9"/><path d="${d}" fill="${c}" stroke="${INK}" stroke-width="1.15"/>`;
+  for(let k=0;k<4;k++){const hx=x+r*(.2+k*.17);o+=`<path d="M${f(hx)} ${f(y-r*.45+k*r*.1)} l${f(-r*.12)} ${f(r*.5)}" stroke="${INK}" stroke-width=".7" opacity=".55"/>`}
+  o+=`<path d="M${f(x-r*.55)} ${f(y-r*.35)} q${f(r*.25)} ${f(-r*.3)} ${f(r*.6)} ${f(-r*.35)}" stroke="#fff6" stroke-width="1.2" fill="none"/>`;return o};
+ const T=[];
+ for(let i=0;i<260;i++){const x=625+rnd()*365,y=455+rnd()*235;const lw=Math.hypot(x-720,y-610)<90;T.push([x,y,9+rnd()*5,lw?'#5e7536':'#7d9244'])}
+ for(let i=0;i<26;i++){const x=320+rnd()*470,y=280+rnd()*270;if(Math.hypot(x-530,y-430)<235&&Math.hypot(x-520,y-395)>40)T.push([x,y,7+rnd()*3,'#8a9c4c'])}
+ for(let i=0;i<10;i++)T.push([420+rnd()*170,230+rnd()*30,6+rnd()*2,'#8a9c4c']);
+ T.filter(([x,y])=>Math.hypot(x-800,y-500)>38).sort((a,b)=>a[1]-b[1]).forEach(t=>s+=tree(...t));
+ /* Grande Árvore Deku */
+ s+=`<g transform="translate(800 505)"><path d="M-10 30 Q-6 5 -12 -6 L12 -6 Q6 5 10 30Z" fill="#6b4a22" stroke="${INK}" stroke-width="1.4"/><path d="M-10 30 q-8 2 -14 0 M10 30 q8 2 14 0" stroke="${INK}" stroke-width="1.4" fill="none"/>${tree(0,-14,30,'#6f8a40')}</g>`;
+ /* castelo de Hyrule com fosso e vila amuralhada */
+ s+=`<g transform="translate(500 150)"><ellipse cy="30" rx="78" ry="22" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cy="30" rx="78" ry="22" fill="none" stroke="#6f9d8c" stroke-width="4.5"/>
+  <path d="M-62 32 V8 H62 V32Z" fill="#e3d3a6" stroke="${INK}" stroke-width="1.4"/><path d="M-62 8 v-5 h7 v5 h7 v-5 h7 v5 h7 v-5 h7 v5 M20 8 v-5 h7 v5 h7 v-5 h7 v5 h7 v-5 h7 v5" fill="none" stroke="${INK}" stroke-width="1.2"/>
+  ${[[-34,-2,13,30],[-12,-14,14,44],[12,-20,16,52],[36,-2,13,30]].map(([x,y,w,h])=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#e8d9ae" stroke="${INK}" stroke-width="1.3"/><path d="M${x-w/2-2} ${y-h/2} L${x} ${y-h/2-18} L${x+w/2+2} ${y-h/2}Z" fill="#5f7f9a" stroke="${INK}" stroke-width="1.3"/><path d="M${x} ${y-h/2} L${x+w/2+2} ${y-h/2} L${x} ${y-h/2-18}Z" fill="${INK}" opacity=".25"/><rect x="${x-1.6}" y="${y-h/2+8}" width="3.2" height="6" fill="${INK}"/>`).join('')}
+  <path d="M12 -64 v-12 l10 4 -10 4" fill="#b5402c" stroke="${INK}" stroke-width=".8"/><path d="M-6 32 v-10 a6 6 0 0 1 12 0 v10" fill="${INK}"/></g>`;
+ /* casas a nanquim */
+ const house=(x,y,c='#e3d3a6',r='#a8452f')=>`<rect x="${x-9}" y="${y-6}" width="18" height="13" fill="${c}" stroke="${INK}" stroke-width="1.2"/><path d="M${x-12} ${y-6} L${x-6} ${y-17} L${x+6} ${y-17} L${x+12} ${y-6}Z" fill="${r}" stroke="${INK}" stroke-width="1.2"/><path d="M${x-9} ${y-12} h18" stroke="${INK}" stroke-width=".6" opacity=".6"/><rect x="${x-2}" y="${y}" width="4" height="7" fill="${INK}"/>`;
+ s+=[[668,206],[694,198],[684,222],[716,218],[732,196]].map(([x,y])=>house(x,y)).join('');
+ s+=`<g transform="translate(756 214)"><path d="M-7 18 L-4 -8 L4 -8 L7 18Z" fill="#e3d3a6" stroke="${INK}" stroke-width="1.2"/><g stroke="${INK}" stroke-width="1" fill="#efdcaa"><path d="M0 -8 L-4 -30 L3 -30Z"/><path d="M0 -8 L22 -12 L22 -5Z"/><path d="M0 -8 L4 14 L-3 14Z"/><path d="M0 -8 L-22 -4 L-22 -11Z"/></g><circle cy="-8" r="2.2" fill="${INK}"/></g>`;
+ s+=`<g transform="translate(790 178)" fill="#cfc3a2" stroke="${INK}" stroke-width="1">${[[0,0],[13,4],[-11,6],[4,13],[18,-6]].map(([x,y])=>`<path d="M${x-3} ${y+5} v-6 a3 3 0 0 1 6 0 v6z"/><path d="M${x} ${y-3} v4 M${x-1.5} ${y-1.5} h3" stroke-width=".6"/>`).join('')}</g>`;
+ s+=`<g transform="translate(470 455)"><ellipse rx="44" ry="20" fill="#b7bf6c" opacity=".7"/><ellipse rx="44" ry="20" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="1 4"/><ellipse rx="44" ry="20" fill="none" stroke="${INK}" stroke-width=".6"/>${house(-12,0,'#e3d3a6','#8a3a26')}${house(14,4,'#e3d3a6','#a8452f')}</g>`;
+ /* deserto: colosso, fortaleza e tendas */
+ s+=`<g transform="translate(70 190)"><path d="M-18 26 L-11 -12 L-4 -18 L4 -18 L11 -12 L18 26Z" fill="#d8b878" stroke="${INK}" stroke-width="1.4"/><circle cy="-25" r="8" fill="#d8b878" stroke="${INK}" stroke-width="1.4"/><path d="M-11 -6h22M-13 8h26" stroke="${INK}" stroke-width=".9"/><path d="M-5 26 v-9 a5 5 0 0 1 10 0 v9" fill="${INK}"/></g>`;
+ s+=`<g transform="translate(160 340)"><path d="M-26 14 V-8 H26 V14Z" fill="#d6a865" stroke="${INK}" stroke-width="1.4"/><path d="M-14 -8 V-22 H6 V-8" fill="#d6a865" stroke="${INK}" stroke-width="1.4"/><path d="M-20 0h8M-4 0h8M12 0h8M-9 -15h8" stroke="${INK}" stroke-width="2.2"/><path d="M-4 -22 v-10 l9 3 -9 3" fill="#b5402c" stroke="${INK}" stroke-width=".8"/></g>`;
+ s+=[[110,300],[205,300]].map(([x,y])=>`<path d="M${x-10} ${y+8} L${x} ${y-8} L${x+10} ${y+8}Z" fill="#e7cf98" stroke="${INK}" stroke-width="1.2"/><path d="M${x} ${y-8} v16" stroke="${INK}" stroke-width=".8"/>`).join('');
+ /* rosa dos ventos ornamental */
+ s+=`<g transform="translate(88 622)"><circle r="40" fill="none" stroke="${INK}" stroke-width="1.6"/><circle r="34" fill="none" stroke="${INK}" stroke-width=".8"/>
+  ${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 -58 L8 -8 L0 0Z" fill="${INK}"/><path transform="rotate(${a})" d="M0 -58 L-8 -8 L0 0Z" fill="#c9a065" stroke="${INK}" stroke-width="1"/>`).join('')}
+  ${[45,135,225,315].map(a=>`<path transform="rotate(${a})" d="M0 -34 L5 -6 L0 0 L-5 -6Z" fill="#e6c98e" stroke="${INK}" stroke-width="1"/>`).join('')}
+  <circle r="6" fill="#c9a065" stroke="${INK}" stroke-width="1.2"/><text y="-63" text-anchor="middle" style="font:700 15px Cinzel,Georgia,serif;fill:${INK}">N</text></g>`;
+ /* cartela com o título */
+ s+=`<g transform="translate(880 662)"><path d="M-82 -14 h164 l-10 14 l10 14 h-164 l10 -14z" fill="#8a5a2a" stroke="${INK}" stroke-width="1.2"/><rect x="-70" y="-17" width="140" height="30" rx="3" fill="#f1e2b8" stroke="${INK}" stroke-width="1.4"/>
+  <text y="5" text-anchor="middle" style="font:800 17px Cinzel,Georgia,serif;fill:${INK};letter-spacing:3px">HYRULE</text></g>`;
+ /* granulação e vinheta queimada */
+ s+=`<rect x="-200" y="-200" width="1400" height="1100" filter="url(#grain)" pointer-events="none"/>
+  <rect x="-200" y="-200" width="1400" height="1100" fill="none" stroke="#5a330f" stroke-width="420" opacity=".22" filter="url(#soft)" pointer-events="none"/>`;
  return s;
 }
+/* largura real do nome na fonte do mapa, para a faixa nunca cortar o texto */
+const textW=(()=>{let c;return t=>{c??=document.createElement('canvas').getContext('2d');c.font='700 14px Cinzel, Georgia, serif';return c.measureText(t).width}})();
+document.fonts?.ready.then(()=>{if(cur.P)renderMap()});
 function renderMap(){
  const svg=$('hmap');if(!svg)return;
  mapVB.h=mapVB.w*mapRatio();mapClamp();
  svg.setAttribute('viewBox',`${mapVB.x} ${mapVB.y} ${mapVB.w} ${mapVB.h}`);
- if(!svg.dataset.drawn){svg.innerHTML=`<g id="hscene">${mapScenery()}</g><g id="hlabels"></g>`;svg.dataset.drawn='1'}
- $('hlabels').innerHTML=REGIONS.map(r=>{const R=regionItems(r);const nm=L(r.n);const w=Math.max(120,nm.length*9.2+36);
+ if(!svg.dataset.drawn){/* o cenário vira uma imagem só: arrastar e dar zoom ficam leves */const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 1400 1100" width="2800" height="2200">${mapScenery()}</svg>`);svg.innerHTML=`<image id="hscene" x="-200" y="-200" width="1400" height="1100" href="${src}"/><g id="hlabels"></g>`;svg.dataset.drawn='1'}
+ $('hlabels').innerHTML=REGIONS.map(r=>{const R=regionItems(r);const nm=L(r.n);const w=Math.max(96,textW(nm)+30);
   const cnt=[['gs',R.gs],['hp',R.hp],['hc',R.hc]].filter(([,a])=>a.length);
-  const cw=58,tw=cnt.length*cw;const done=R.all.filter(it=>ckDone(it.id)).length,full=done===R.all.length&&R.all.length>0;
-  return `<g class="reg${mapSel===r.id?' sel':''}${full?' full':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(nm)}" transform="translate(${r.x} ${r.y})">
-  <path d="M${-w/2-10} -14 L${-w/2} -2 L${-w/2-10} 10 L${w/2+10} 10 L${w/2} -2 L${w/2+10} -14Z" fill="#7a5a2c"/>
-  <rect x="${-w/2}" y="-18" width="${w}" height="30" rx="3" class="bn"/>
+  const cw=60,tw=cnt.length*cw+4;const done=R.all.filter(it=>ckDone(it.id)).length,tot=R.all.length,f=tot?done/tot:0,full=done===tot&&tot>0;
+  const rr=15,C2=2*Math.PI*rr,mx=-w/2-12-rr-6;
+  return `<g class="reg${mapSel===r.id?' sel':''}${full?' full':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(nm)} ${pct(f)}%" transform="translate(${r.x} ${r.y})">
+  <ellipse cy="40" rx="${w/2+6}" ry="7" fill="#2a1a06" opacity=".18"/>
+  <path d="M${-w/2-12} -12 L${-w/2-2} -1 L${-w/2-12} 10 L${w/2+12} 10 L${w/2+2} -1 L${w/2+12} -12Z" class="rb"/>
+  <rect x="${-w/2}" y="-17" width="${w}" height="28" rx="3" class="bn"/>
   <text y="2" text-anchor="middle" class="bt">${esc(nm)}</text>
-  <g transform="translate(${-tw/2} 18)"><rect width="${tw}" height="26" rx="4" fill="#1b1a12" opacity=".88"/>
-  ${cnt.map(([k,a],i)=>{const d=a.filter(it=>ckDone(it.id)).length;return `<g transform="translate(${i*cw+12} 13)">${MAPICON[k]}<text x="10" y="5" class="ct${d===a.length?' ok':''}">${d}/${a.length}</text></g>`}).join('')}</g></g>`}).join('');
+  <g transform="translate(${mx} -3)"><circle r="${rr+3}" class="md"/><circle r="${rr}" fill="none" stroke="#00000030" stroke-width="4"/>
+   <circle r="${rr}" fill="none" class="mr" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2*f).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90)"/>
+   <text y="4" text-anchor="middle" class="mp">${full?'✓':pct(f)+'%'}</text></g>
+  <g transform="translate(${-tw/2} 16)"><rect width="${tw}" height="24" rx="12" class="cb"/>
+  ${cnt.map(([k,a],i)=>{const d=a.filter(it=>ckDone(it.id)).length;return `<g transform="translate(${i*cw+13} 12)">${MAPICON[k]}<text x="9" y="4.5" class="ct${d===a.length?' ok':''}">${d}/${a.length}</text></g>`}).join('')}</g></g>`}).join('');
  $('mapprog').textContent=TX[LANG].mapprog(pct(ckAllDone/CK_TOTAL));
  renderRegion();
 }
