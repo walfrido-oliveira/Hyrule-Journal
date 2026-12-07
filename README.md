@@ -4,7 +4,7 @@
 
 **A completion tracker for *The Legend of Zelda: Ocarina of Time* (remake) that reads your save file and shows exactly what you have and what is still missing.**
 
-Hyrule Journal is a single HTML file. Open it in any modern browser, load your save, and it shows your progress: every Gold Skulltula, every Piece of Heart, items, songs, masks, bosses and quests, plus an interactive map of Hyrule.
+Hyrule Journal is a single HTML file. Open it in any modern browser, load your save, and it shows your progress: every Gold Skulltula, every Piece of Heart, items, songs, masks, bosses and quests, plus a hand-drawn map of Hyrule and a card you can share with friends.
 
 <p align="center"><a href="https://walfrido-oliveira.github.io/Hyrule-Journal/"><b>▶ Open Hyrule Journal online</b></a><br><sub>walfrido-oliveira.github.io/Hyrule-Journal</sub></p>
 
@@ -21,16 +21,20 @@ Everything runs locally in your browser. Your save is never uploaded anywhere.
 - **Overall completion.** A Triforce splits your progress into Power (items, equipment, upgrades), Wisdom (stones, medallions, songs, quests) and Courage (masks, trading, hearts).
 - **Save overview.** Shows the save thumbnail and location, hearts, rupees and wallet capacity, magic (including double magic), play time, equipped sword and shield, and the current story objective.
 - **Inventory and quest status.** Items, ocarinas, songs, Spiritual Stones, medallions, swords, shields, tunics, boots, strength and scale upgrades, masks and both trading sequences.
+- **Your Scarecrow's Song.** The 8 notes you taught Pierre, read from the save and shown as controller buttons (LB, RB, B, X, Y) with the note names.
 - **Ammo and bottles.** Counts and capacities for bombs, bombchus, arrows, Deku seeds, sticks, nuts and magic beans, plus all five bottle slots.
 - **Dungeon items.** Small keys held, map, compass and boss key for every dungeon, including Gerudo Training Ground, Gerudo's Fortress and Ganon's Castle.
+- **Magic Beans.** All 12 soft-soil spots, with the ones where a bean is planted, plus how many beans you bought and still carry.
+- **Missions and minigames.** Story steps, side quests and minigames (Fishing Pond, Dampé's race, Horseback Archery, Bombchu Bowling and more), with prize progress such as "1/2 prizes".
 - **100% checklist (273 entries in 15 categories).**
   - **All 100 Gold Skulltulas**, each one read individually from the save, with area, location and the age needed to reach it.
   - **All 36 Pieces of Heart**, each one read individually from the save.
   - Heart Containers, songs, equipment, items, masks, bottles, Great Fairies, capacity upgrades, stones and medallions, dungeons, bosses, mini-bosses and side quests (including Bombchu Bowling, read from its three prize flags).
   - Anything the save can confirm is ticked automatically and tagged "from save". Everything else can be ticked by hand, and your ticks are kept in your browser.
   - You can search by name or region and hide completed entries.
-- **Interactive map of Hyrule.** You can drag and zoom the map. Each region shows Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to see what it holds and its own completion percentage.
+- **Map of Hyrule.** An ink-on-parchment map you can drag and zoom. Each region shows a completion ring with its percentage, plus Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to see what it holds.
 - **"Still missing" list.** Everything left to collect, grouped by type.
+- **Share card.** Turn your save into a 1200×630 image with your screenshot, Triforce completion and key numbers. Copy it to the clipboard, download it as PNG, or share it from your phone.
 - **Discovery mode.** Load a save from right before and right after picking something up, and the app shows exactly what changed. This is how the mappings below were built.
 - **Three languages: English (default), Portuguese and Spanish.** Use the buttons at the top to switch. You can also link straight to a language with `#en`, `#pt` or `#es`.
 
@@ -72,7 +76,7 @@ Owned items are lit and missing ones are greyed out, in the style of the in-game
 
 ### 3. Map of Hyrule
 
-Drag to pan, and use the mouse wheel or the **+ / −** buttons to zoom. Each region banner shows its Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to zoom in and open its details: area completion and every entry it holds, which you can tick right there.
+The map is drawn in ink on parchment, with watercolour washes for fields, desert, forest and water. Drag to pan, and use the mouse wheel or the **+ / −** buttons to zoom. Each region has a completion ring (it turns green with a check mark at 100%) and its Gold Skulltula, Piece of Heart and Heart Container counters. Click a region to zoom in and open its details: area completion and every entry it holds, which you can tick right there.
 
 ![Map zoomed in on Kakariko Village, with region counters and the area panel listing its Heart Pieces](docs/images/04-map.png)
 
@@ -94,6 +98,18 @@ The app opens in English. Switch to Portuguese or Spanish with the **PT / EN / E
 
 ![The app switched to Spanish](docs/images/07-languages.png)
 
+### 7. Share card
+
+Click **Share card** at the top and pick an option:
+
+- **Copy image:** puts the card on your clipboard, ready to paste with Ctrl+V in WhatsApp, Discord or anywhere else.
+- **Download PNG:** saves `hyrule-journal-card.png`.
+- **Share…:** opens your system's share sheet, where the browser supports sharing images (mostly on phones).
+
+The card uses the language you picked in the app.
+
+![Share card with the save screenshot, Triforce completion and six progress numbers](docs/images/08-share-card.png)
+
 ---
 
 ## Save format notes
@@ -109,7 +125,9 @@ These notes are for anyone building tools for this game.
 - **Gold Skulltulas.** They live in the **Bool64bitKey list** at the end of the file. Each collected Skulltula adds a **pair of 64-bit keys, `k` and `k + 2`**. The number of pairs always matched the in-game token count.
 - **Bottles.** Each slot (A to E) has a "bottle present" bool and an enum with its contents. The enum values are Murmur3 hashes of names such as `Empty`, `RedPotion`, `BlueFire`, `Fish`, `Letter`, `BigPoe`, `Poe`, `Bug`, `Fairy` and `HalfMilk`.
 - **Dungeon items.** Each dungeon has `DungeonInfo.<Name>.SmallKeyNum` (keys held now), plus `IsGetMap`, `IsGetCompass` and `IsGetBossKey`. Names include `InsideTheDekuTree`, `DodongoCavern`, `InsideJabuJabuBelly`, `BottomOfTheWell`, `GerudoTrainingGround`, `GerudoFortress` and `InsideGanonCastle`.
-- **Lens of Truth.** Getting it turns on two flags with no known name, `0x7fe2a5b2` and `0xf88a5456`.
+- **Lens of Truth.** `IsGet.Armor_GlassTruth` and `HavePlayedGetEvent.Armor_GlassTruth`.
+- **Scarecrow's Song.** An array of 8 values with hash `0xcc535536`. Each value is the note's pitch in semitones: 4 = D, 7 = F, 11 = A, 13 = B, 16 = high D. Unused saves hold 0.
+- **Magic Beans.** One bool per soft-soil spot, `Gimmick_MagicBeanSoil_<place>`, plus `Get_MagicBeans` (beans bought) and `PouchData.Item_MagicBean.StockNum` (beans carried).
 - **Pieces of Heart.** These are a mix: world pickups add one 64-bit key, events use named bools such as `SubEvent_FindRichard_GetHeartPiece`, and chest pieces use the chest's opened flag.
 - **Mapping method.** The individual Skulltula and Piece of Heart mappings were made by marking one entry at a time in a save editor, applying the change, and comparing the automatic backups in order.
 
@@ -120,6 +138,7 @@ These notes are for anyone building tools for this game.
 - **House of Skulltula:** marked only at 100 tokens; no flag for the individual rewards (10, 20, 30, 40, 50) has been found yet.
 - **Magic Beans:** each soft-soil spot is read from its own flag (`Gimmick_MagicBeanSoil_<place>`), but it is not yet confirmed whether the flag stays on after the plant grows.
 - **Bombchu capacity:** the save has no capacity field for Bombchus, so 50 is assumed.
+- **Copy image** can be blocked by the browser inside embedded viewers; use **Download PNG** there.
 - **Your ticks stay in one browser:** manual ticks are kept in the browser where you made them and don't move between devices.
 - **Tested on one build:** the mappings were checked against saves from one version of the remake. Other versions or platforms may differ.
 
